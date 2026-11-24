@@ -1,4 +1,4 @@
-package goodpizzagreatpizza;
+package model;
 
 public class Oven {
     

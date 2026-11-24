@@ -1,4 +1,4 @@
-package goodpizzagreatpizza;
+package model;
 import java.awt.Color;
 
 public enum Ingredient {  
