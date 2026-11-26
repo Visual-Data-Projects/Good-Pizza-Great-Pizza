@@ -137,7 +137,7 @@ public class Pizza {
             return hasSauce ? 1 : 0; // doğruysa 1 yanlışsa 0
         }
         if(ingredient == Ingredient.CHEESE){
-            return hasSauce ? 1 : 0;
+            return hasCheese ? 1 : 0;
         }
         int count = 0;
         for(PlacedTopping topping : toppings){
