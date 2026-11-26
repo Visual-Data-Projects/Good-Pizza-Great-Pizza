@@ -34,12 +34,11 @@ public enum Ingredient {
     
     
 }
-<<<<<<< HEAD
+
 /*
 ingredientlerin özellikleri belli ve yeniden eklenemez olduğu için enum tanımladım
 ilerleyen zamanda yeni şeyler eklemek istersek new object oluşturmak yerine burdan direkt ekleriz idk
 oyun içerisinde veya ilerleyen zamanlarda burdaki özellikler kullanılırken yazım hatası veya casting hatası
 yaşamayalım diye enum yaptım bir de 
 */
-=======
->>>>>>> origin/esra-branch
+

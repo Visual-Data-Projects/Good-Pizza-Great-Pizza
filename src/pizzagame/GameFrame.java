@@ -1,5 +1,5 @@
 
-package pizzapanic;
+package pizzagame;
 
 import javax.swing.JFrame;
 import ui.MenuPanel;

@@ -1,5 +1,5 @@
 
-package pizzapanic;
+package pizzagame;
 
 import javax.swing.SwingUtilities;
 import javax.swing.AbstractAction.*;
