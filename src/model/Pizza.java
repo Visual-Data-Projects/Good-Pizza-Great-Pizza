@@ -26,20 +26,20 @@ public class Pizza {
     }
     
     public static class PlacedTopping{
-        private final Ingredient inredient;
+        private final Ingredient ingredient;
         private final int x;
         private final int y;
         private final double rotationAngle;
 
-        public PlacedTopping(Ingredient inredient, int x, int y, double rotationAngle) {
-            this.inredient = inredient;
+        public PlacedTopping(Ingredient ingredient, int x, int y, double rotationAngle) {
+            this.ingredient = ingredient;
             this.x = x;
             this.y = y;
             this.rotationAngle = rotationAngle;
         }
 
-        public Ingredient getInredient() {
-            return inredient;
+        public Ingredient getIngredient() {
+            return ingredient;
         }
 
         public int getX() {
@@ -71,7 +71,7 @@ public class Pizza {
         this.random = new Random();
     }
     
-    public void addIgredient(Ingredient ingredient, int x, int y){
+    public void addIngredient(Ingredient ingredient, int x, int y){
         if(ingredient == Ingredient.TOMATO_SAUCE){
             hasSauce = true;
         } else if(ingredient == Ingredient.CHEESE){
@@ -141,7 +141,7 @@ public class Pizza {
         }
         int count = 0;
         for(PlacedTopping topping : toppings){
-            if(topping.getInredient() == ingredient){
+            if(topping.getIngredient() == ingredient){
                 count++;
             }
         }
