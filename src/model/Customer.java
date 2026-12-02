@@ -46,3 +46,8 @@ public class Customer {
     }
 
 }
+/*
+1.hafta:
+Müşterinin adını, başlangıç/maksimum sabrını ve anlık sabrını tuttum
+Sabrı azaltma, bitip bitmediğini kontrol etme ve yüzde hesaplama metotlarını ekledim
+*/
