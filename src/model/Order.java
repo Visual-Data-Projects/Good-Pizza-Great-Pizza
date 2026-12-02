@@ -93,4 +93,28 @@ public class Order {
     public Pizza.BakeStatus getTargetBakeStatus() {
         return targetBakeStatus;
     }
+    public String getOrderSummary() {
+    StringBuilder sb = new StringBuilder();
+    sb.append("target cooking level: ")
+      .append(targetBakeStatus != null ? targetBakeStatus.getLabel() : "-")
+      .append("\n");
+    sb.append("Required Ingredients:\n");
+
+    for (Map.Entry<Ingredient, Integer> entry : requiredIngredients.entrySet()) {
+        sb.append("- ")
+          .append(entry.getKey().getDisplayName())
+          .append(" x")
+          .append(entry.getValue())
+          .append("\n");
+    }
+
+    return sb.toString();
 }
+}
+/*
+1.hafta:
+Müşteri, istenen malzeme/adet eşleşmeleri (Map<Ingredient, Integer>) ve hedef pişme derecesini (Pizza.BakeStatus) tutan sınıfı yazdım
+Rastgele sipariş üretme (createRandomOrder) ve hazırlanan pizzayı kontrol etme (isOrderCorrect) metotlarını ekledim
+2.hafta:
+okunaklı bir özet metodu ekledim -> getOrderSummary
+*/
