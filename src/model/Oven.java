@@ -29,6 +29,19 @@ public class Oven {
         }
     }
     
+    public Pizza removePizza() {
+        Pizza removed = this.currentPizza;
+        this.currentPizza = null;
+        this.baking = false;
+        return removed;
+    }
+    
+    public void setBaking(boolean baking) {
+        if (this.currentPizza != null) {
+            this.baking = baking;
+        }
+    }
+    
     public Pizza getCurrentPizza(){
         return currentPizza;
     }
