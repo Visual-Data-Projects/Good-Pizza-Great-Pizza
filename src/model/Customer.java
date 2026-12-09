@@ -7,8 +7,8 @@ public class Customer {
     private int currentPatience;
 
     public Customer(String name, int maxPatience) {
-        this.name = name;
-        this.maxPatience = maxPatience;
+        this.name = (name == null || name.isBlank()) ? "Müşteri" : name;
+        this.maxPatience =Math.max(1, maxPatience);
         this.currentPatience = maxPatience;
     }
 
@@ -16,10 +16,11 @@ public class Customer {
         if (amount <= 0) {
             return;
         }
-        currentPatience -= amount;
-        if (currentPatience < 0) {
-            currentPatience = 0;
-        }
+        currentPatience =Math.max(0, currentPatience - amount);
+    }
+    
+    public void resetPatience() {
+        this.currentPatience = this.maxPatience;
     }
 
     public boolean isPatienceExpired() {
@@ -50,4 +51,8 @@ public class Customer {
 1.hafta:
 Müşterinin adını, başlangıç/maksimum sabrını ve anlık sabrını tuttum
 Sabrı azaltma, bitip bitmediğini kontrol etme ve yüzde hesaplama metotlarını ekledim
+2.hafta:
+geçersiz maxPatience değerini önlemek için Math.max ile yeniden yazdım
+geçersiz name değerini önlemek için deisBlank ekledim
+resetPatience() ekledim -> belki lazım olur
 */

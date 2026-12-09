@@ -2,41 +2,50 @@ package manager;
 
 public class ScoreManager {
 
+    private static final int BASE_CORRECT_SCORE = 100;
+    private static final int WRONG_ORDER_PENALTY = 20;
+    private static final int STREAK_BONUS_PER_STEP = 15;
+    private static final int PATIENCE_BONUS_DIVISOR = 4;
+
     private int score;
     private int correctCount;
     private int wrongCount;
     private int currentStreak;
-
-    public ScoreManager() {
-        this.score = 0;
-        this.correctCount = 0;
-        this.wrongCount = 0;
-        this.currentStreak = 0;
+    private int lastPointsDelta;
+    
+  public ScoreManager(){
+      reset();
     }
 
     public void addCorrectOrder(int remainingPatience) {
         currentStreak++;
         
-        int patienceBonus =Math.max(0,remainingPatience) / 4;
-        int streakBonus=(currentStreak>=2)?(currentStreak-1)*15:0;
-        score += 100 + patienceBonus+streakBonus;
+        int patienceBonus =Math.max(0,remainingPatience) / PATIENCE_BONUS_DIVISOR ;
+        int streakBonus=(currentStreak >= 2) ? (currentStreak - 1) * STREAK_BONUS_PER_STEP : 0;
+        int gained=BASE_CORRECT_SCORE + patienceBonus + streakBonus;
+        
+        score += gained;
         correctCount++;
+        lastPointsDelta=gained;
     }
 
     public void addWrongOrder() {
         currentStreak=0;
-        score -= 20;
-        if (score < 0) {
-            score = 0;
+        int previousScore=score;
+           score = Math.max(0, score - WRONG_ORDER_PENALTY);
+            wrongCount++;
+            lastPointsDelta = score - previousScore;
         }
-        wrongCount++;
+    public void addMissedOrder() {
+        addWrongOrder();
     }
-
+    
     public void reset() {
         score = 0;
         correctCount = 0;
         wrongCount = 0;
         currentStreak=0;
+        lastPointsDelta=0;
     }
 
     public int getScore() {
@@ -54,6 +63,9 @@ public class ScoreManager {
     public int getCurrentStreak() {
         return currentStreak;
     }
+    public int getLastPointsDelta() {
+        return lastPointsDelta;
+    }
     
 }
 /*
@@ -64,4 +76,9 @@ Yanlış siparişte puan düşürme metodu ekledim ->addWrongOrder
 reset metodu ekledim oyuna temiz bi başalgıç için
 2.hafta:
 Üst üste doğru sipariş sayacı ekledim ->currentStreak.ilkinde 0 bonus,ikincide +15,üçüncüde +30 eklenir.yanlışta seri bozulur=0.
+GmeManager'a bağlarken kolaylık sağlaması için değişiklikler:
+Puanları tek bir yerden değiştirebilmek için puanlama sabitleri başa eklendi
+Yapıcı metot doğrudan reset() çağırabiliyro.yeni bi sayaç eklemek istersem ayrı ayrı sıfırlamayı unutmamak için(yani kod tekrarını önlemek için)
+okunabilirlik için addMissedOrder()
+Sipariş teslim edildikten sonra ekranda oyuncuya anlık puan değişimini gösterebilmek için lastPointsDelta()
 */
