@@ -24,6 +24,7 @@ public class OvenPanel extends JPanel{
         
         setLayout(new BorderLayout()); //butonları aşağı yerleştirmek için
         setPreferredSize(new Dimension(420, 620));
+        setOpaque(false);
         
         initControls();
         initBakeTimer();
@@ -126,7 +127,7 @@ public class OvenPanel extends JPanel{
         int w = getWidth();
         int h = getHeight();
         
-        drawBackground(g2, w, h); // 1. katman: duvar ve tezgah zemini
+        //drawBackground(g2, w, h); // 1. katman: duvar ve tezgah zemini
         
         int ovenX = 24;
         int ovenY = 30;
@@ -272,12 +273,6 @@ public class OvenPanel extends JPanel{
         this.servePizzaListener = listener;
     }
 }
-
-
-
-
-
-
 
 
 

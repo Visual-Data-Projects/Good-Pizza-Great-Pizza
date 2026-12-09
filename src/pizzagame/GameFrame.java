@@ -1,65 +1,210 @@
 package pizzagame;
-import java.awt.BorderLayout;
-import java.awt.CardLayout;
-import javax.swing.JFrame;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
+
+import java.awt.*;
+import java.util.Random;
+import javax.swing.*;
+import manager.ScoreManager;
+import model.Order;
 import model.Pizza;
 import ui.MenuPanel;
 import ui.OvenPanel;
 import ui.PizzaPanel;
+import ui.RestaurantPanel;
+import ui.ResultPanel;
 
 public class GameFrame extends JFrame {
+
     private static final String MENU_CARD = "MENU";
     private static final String GAME_CARD = "GAME";
-    
+    private static final String RESULT_CARD = "RESULT";
+    private static final int MAX_CUSTOMERS = 5;
+    private static final int GAME_DURATION_SECONDS = 120; // 02:00 geri sayım
+
     private CardLayout cardLayout;
     private JPanel rootContainer;
-    
+
     private MenuPanel menuPanel;
+    private RestaurantPanel restaurantPanel;
     private PizzaPanel pizzaPanel;
     private OvenPanel ovenPanel;
-    
-    public GameFrame(){
-        setTitle("Pizza Restaurant Simulation");
-        setSize(1240, 700);
+    private ResultPanel resultPanel;
+
+    // Sağ üst HUD tabelası (SCORE | TIME LEFT)
+    private JLabel hudScoreValueLabel;
+    private JLabel hudTimeValueLabel;
+    private Timer gameClockTimer;
+    private int remainingGameSeconds;
+
+    private ScoreManager scoreManager;
+    private Order currentOrder;
+    private Random random;
+    private Timer patienceTimer;
+    private int customerCounter;
+
+    public GameFrame() {
+        setTitle("Pizza Restaurant Simulation - Holiday Edition");
+        setSize(1340, 720);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setResizable(false);
 
+        scoreManager = new ScoreManager();
+        random = new Random();
+
         cardLayout = new CardLayout();
         rootContainer = new JPanel(cardLayout);
-        
+
         menuPanel = new MenuPanel();
-        menuPanel.setStartGameListener(() -> startGame());
-        
+        menuPanel.setStartGameListener(this::startNewGame);
+
         JPanel gameScreen = createGameScreen();
-        
+
+        resultPanel = new ResultPanel();
+        resultPanel.getRestartButton().addActionListener(e -> startNewGame());
+
         rootContainer.add(menuPanel, MENU_CARD);
         rootContainer.add(gameScreen, GAME_CARD);
-        
+        rootContainer.add(resultPanel, RESULT_CARD);
+
         add(rootContainer);
+        initPatienceTimer();
+        initGameClockTimer();
+
         cardLayout.show(rootContainer, MENU_CARD);
     }
-    
-    private JPanel createGameScreen(){
-        JPanel mainGamePanel = new JPanel(new BorderLayout());
-        
+
+    private JPanel createGameScreen() {
+        // 1. Katmanlı oyun alanı (1340 x 685 iç alan)
+        JPanel wrapper = new JPanel(new BorderLayout());
+        JLayeredPane layeredPane = new JLayeredPane();
+        layeredPane.setPreferredSize(new Dimension(1340, 685));
+
+        // KATMAN 0: Tek parça fayans duvar + yılbaşı ışıkları + ahşap tezgâh arka planı
+        KitchenBackgroundPanel bgPanel = new KitchenBackgroundPanel();
+        bgPanel.setBounds(0, 0, 1340, 685);
+        layeredPane.add(bgPanel, JLayeredPane.DEFAULT_LAYER);
+
+        // Panelleri oluştur
+        restaurantPanel = new RestaurantPanel();
         pizzaPanel = new PizzaPanel();
         ovenPanel = new OvenPanel();
-        
-        connectKitchenPanels();
-        
-        mainGamePanel.add(pizzaPanel, BorderLayout.CENTER);
-        mainGamePanel.add(ovenPanel, BorderLayout.EAST);
-        
-        return mainGamePanel;
+
+        // Sol müşteri + konuşma balonu alanı (konuşma balonu kesilmeyecek genişlikte)
+        restaurantPanel.setOpaque(false);
+        restaurantPanel.setBounds(10, 25, 550, 305);
+
+        // Orta pizza hazırlama tezgâhı ve alt malzeme tepsisi
+        pizzaPanel.setOpaque(false);
+        pizzaPanel.setBounds(295, 175, 665, 510);
+
+        // Sağ fırın ve servis butonları alanı
+        ovenPanel.setOpaque(false);
+        ovenPanel.setBounds(965, 155, 365, 525);
+
+        // Sağ üst SCORE | TIME LEFT dijital tabelası (Taslaktaki 'e' bölgesi)
+        JPanel topHudBoard = createTopScoreBoard();
+        topHudBoard.setBounds(895, 22, 415, 110);
+
+        connectPanels();
+
+        // Katman sırası: Arka plan -> Pizza/Fırın -> Müşteri Balonu (üstte kesilmez) -> Skor Tabelası
+        layeredPane.add(pizzaPanel, Integer.valueOf(100));
+        layeredPane.add(ovenPanel, Integer.valueOf(110));
+        layeredPane.add(restaurantPanel, Integer.valueOf(200));
+        layeredPane.add(topHudBoard, Integer.valueOf(210));
+
+        wrapper.add(layeredPane, BorderLayout.CENTER);
+        return wrapper;
     }
 
-    private void connectKitchenPanels() {
-        pizzaPanel.setSendToOvenListener((preparedPizza) -> {
+    private JPanel createTopScoreBoard() {
+        JPanel board = new JPanel(new GridLayout(1, 2)) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+                // Koyu ahşap/çikolata zemin
+                g2.setColor(new Color(42, 27, 20));
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
+
+                // Turuncu dış çerçeve
+                g2.setStroke(new BasicStroke(3f));
+                g2.setColor(new Color(230, 138, 30));
+                g2.drawRoundRect(1, 1, getWidth() - 3, getHeight() - 3, 12, 12);
+
+                // Ortadaki dikey ayraç çizgisi
+                g2.setStroke(new BasicStroke(1.5f));
+                g2.setColor(new Color(120, 88, 70));
+                g2.drawLine(getWidth() / 2, 16, getWidth() / 2, getHeight() - 16);
+
+                g2.dispose();
+            }
+        };
+        board.setOpaque(false);
+
+        // Sol kutu: SCORE
+        JPanel scoreCol = new JPanel(new GridLayout(2, 1, 0, 2));
+        scoreCol.setOpaque(false);
+        scoreCol.setBorder(BorderFactory.createEmptyBorder(14, 10, 14, 10));
+
+        JLabel scoreTitle = new JLabel("SCORE", SwingConstants.CENTER);
+        scoreTitle.setFont(new Font("SansSerif", Font.BOLD, 14));
+        scoreTitle.setForeground(new Color(245, 195, 68));
+
+        hudScoreValueLabel = new JLabel("0 pts", SwingConstants.CENTER);
+        hudScoreValueLabel.setFont(new Font("SansSerif", Font.BOLD, 20));
+        hudScoreValueLabel.setForeground(Color.WHITE);
+
+        scoreCol.add(scoreTitle);
+        scoreCol.add(hudScoreValueLabel);
+
+        // Sağ kutu: TIME LEFT
+        JPanel timeCol = new JPanel(new GridLayout(2, 1, 0, 2));
+        timeCol.setOpaque(false);
+        timeCol.setBorder(BorderFactory.createEmptyBorder(14, 10, 14, 10));
+
+        JLabel timeTitle = new JLabel("TIME LEFT", SwingConstants.CENTER);
+        timeTitle.setFont(new Font("SansSerif", Font.BOLD, 14));
+        timeTitle.setForeground(new Color(135, 210, 115));
+
+        hudTimeValueLabel = new JLabel("02:00", SwingConstants.CENTER);
+        hudTimeValueLabel.setFont(new Font("SansSerif", Font.BOLD, 20));
+        hudTimeValueLabel.setForeground(Color.WHITE);
+
+        timeCol.add(timeTitle);
+        timeCol.add(hudTimeValueLabel);
+
+        board.add(scoreCol);
+        board.add(timeCol);
+        return board;
+    }
+
+    private void updateHudScore(int score) {
+        restaurantPanel.updateScore(score);
+        if (hudScoreValueLabel != null) {
+            hudScoreValueLabel.setText(score + " pts");
+        }
+    }
+
+    private void updateHudClockText() {
+        if (hudTimeValueLabel == null) {
+            return;
+        }
+        int mins = remainingGameSeconds / 60;
+        int secs = remainingGameSeconds % 60;
+        hudTimeValueLabel.setText(String.format("%02d:%02d", mins, secs));
+        if (remainingGameSeconds <= 20) {
+            hudTimeValueLabel.setForeground(new Color(255, 105, 97));
+        } else {
+            hudTimeValueLabel.setForeground(Color.WHITE);
+        }
+    }
+
+    private void connectPanels() {
+        pizzaPanel.setSendToOvenListener(preparedPizza -> {
             boolean loaded = ovenPanel.loadPizzaIntoOven(preparedPizza);
-            if(loaded){
+            if (loaded) {
                 pizzaPanel.setPizza(new Pizza());
             } else {
                 JOptionPane.showMessageDialog(
@@ -70,18 +215,183 @@ public class GameFrame extends JFrame {
                 );
             }
         });
-        
-        ovenPanel.setServePizzaListener((bakedPizza) -> {
-            String message = String.format(
-                    "Pizza served!\nBake Time: %.1f s\nStatus: %s",
-                    bakedPizza.getBakeTimeSeconds(),
-                    bakedPizza.getBakeStatus().getLabel()
-            );
-            JOptionPane.showMessageDialog(this, message,"Order Served", JOptionPane.INFORMATION_MESSAGE);
+
+        ovenPanel.setServePizzaListener(this::evaluateAndServePizza);
+    }
+
+    private void initPatienceTimer() {
+        patienceTimer = new Timer(1800, e -> {
+            if (currentOrder == null) {
+                return;
+            }
+            currentOrder.getCustomer().decreasePatience(1);
+            restaurantPanel.updateOrderView(currentOrder);
+
+            if (currentOrder.getCustomer().isPatienceExpired()) {
+                patienceTimer.stop();
+                scoreManager.addWrongOrder();
+                updateHudScore(scoreManager.getScore());
+                JOptionPane.showMessageDialog(
+                        this,
+                        currentOrder.getCustomer().getName() + " ran out of patience and left! (-20 pts)",
+                        "Customer Left",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                advanceToNextCustomer();
+            }
         });
     }
-    
-    public void startGame(){
+
+    private void initGameClockTimer() {
+        gameClockTimer = new Timer(1000, e -> {
+            if (remainingGameSeconds > 0) {
+                remainingGameSeconds--;
+                updateHudClockText();
+            } else {
+                gameClockTimer.stop();
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Time is up! Let's check your final score.",
+                        "Shift Ended",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+                finishGame();
+            }
+        });
+    }
+
+    public void startNewGame() {
+        scoreManager.reset();
+        customerCounter = 0;
+        remainingGameSeconds = GAME_DURATION_SECONDS;
+        updateHudClockText();
+
+        if (ovenPanel.getOven().hasPizza()) {
+            ovenPanel.getOven().removePizza();
+            ovenPanel.repaint();
+        }
+        pizzaPanel.setPizza(new Pizza());
+        updateHudScore(0);
+
         cardLayout.show(rootContainer, GAME_CARD);
+        gameClockTimer.start();
+        advanceToNextCustomer();
+    }
+
+    private void advanceToNextCustomer() {
+        if (customerCounter >= MAX_CUSTOMERS) {
+            finishGame();
+            return;
+        }
+        customerCounter++;
+        currentOrder = Order.createRandomOrder(random, customerCounter);
+        restaurantPanel.updateOrderView(currentOrder);
+        patienceTimer.start();
+    }
+
+    private void evaluateAndServePizza(Pizza bakedPizza) {
+        if (currentOrder == null || bakedPizza == null) {
+            return;
+        }
+        patienceTimer.stop();
+
+        boolean correct = currentOrder.isOrderCorrect(bakedPizza);
+        if (correct) {
+            int remainingPatience = currentOrder.getCustomer().getCurrentPatience();
+            scoreManager.addCorrectOrder(remainingPatience);
+            updateHudScore(scoreManager.getScore());
+
+            String msg = String.format(
+                    "Great job! Order matched!\nBake Time: %.1f s (%s)\nCurrent Streak: %d",
+                    bakedPizza.getBakeTimeSeconds(),
+                    bakedPizza.getBakeStatus().getLabel(),
+                    scoreManager.getCurrentStreak()
+            );
+            JOptionPane.showMessageDialog(this, msg, "Order Completed", JOptionPane.INFORMATION_MESSAGE);
+        } else {
+            scoreManager.addWrongOrder();
+            updateHudScore(scoreManager.getScore());
+
+            String msg = String.format(
+                    "Wrong recipe or bake level! (-20 pts)\nYour Pizza Status: %s (Target: %s)",
+                    bakedPizza.getBakeStatus().getLabel(),
+                    currentOrder.getTargetBakeStatus().getLabel()
+            );
+            JOptionPane.showMessageDialog(this, msg, "Order Failed", JOptionPane.ERROR_MESSAGE);
+        }
+
+        advanceToNextCustomer();
+    }
+
+    private void finishGame() {
+        patienceTimer.stop();
+        if (gameClockTimer != null) {
+            gameClockTimer.stop();
+        }
+        currentOrder = null;
+        resultPanel.updateResultView(scoreManager);
+        cardLayout.show(rootContainer, RESULT_CARD);
+    }
+
+    /**
+     * Taslaktaki bütünleşik mutfak duvarı (fayans + yılbaşı ışıkları) ve tek parça ahşap tezgâh arka planı.
+     */
+    private static class KitchenBackgroundPanel extends JPanel {
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+            int w = getWidth();
+            int h = getHeight();
+            int counterTopY = 395; // Tezgâhın başlangıç yüksekliği
+
+            // 1. Üst Krem Fayans Duvar
+            g2.setColor(new Color(245, 236, 220));
+            g2.fillRect(0, 0, w, counterTopY);
+
+            g2.setColor(new Color(228, 215, 194));
+            g2.setStroke(new BasicStroke(1.2f));
+            int tileSize = 68;
+            for (int x = 0; x < w; x += tileSize) {
+                g2.drawLine(x, 0, x, counterTopY);
+            }
+            for (int y = 0; y < counterTopY; y += tileSize) {
+                g2.drawLine(0, y, w, y);
+            }
+
+            // 2. Sol Üstte Yılbaşı Süs Işıkları (Taslaktaki gibi)
+            g2.setColor(new Color(45, 95, 55));
+            g2.setStroke(new BasicStroke(2.5f));
+            g2.drawLine(18, 14, 430, 14);
+            Color[] bulbColors = {
+                new Color(220, 53, 69),
+                new Color(255, 193, 7),
+                new Color(40, 167, 69),
+                new Color(23, 162, 184)
+            };
+            for (int i = 0; i < 6; i++) {
+                int bx = 48 + i * 68;
+                g2.setColor(bulbColors[i % bulbColors.length]);
+                g2.fillOval(bx - 5, 14, 10, 13);
+            }
+
+            // 3. Alt Tek Parça Ahşap Tezgâh
+            g2.setColor(new Color(110, 68, 36));
+            g2.fillRect(0, counterTopY, w, 16); // Tezgâh üst kenar çıtası
+
+            g2.setColor(new Color(142, 92, 52));
+            g2.fillRect(0, counterTopY + 16, w, h - (counterTopY + 16));
+
+            // Yatay ahşap tahta çizgileri
+            g2.setColor(new Color(118, 74, 40));
+            g2.setStroke(new BasicStroke(1.5f));
+            for (int y = counterTopY + 56; y < h; y += 44) {
+                g2.drawLine(0, y, w, y);
+            }
+
+            g2.dispose();
+        }
     }
 }

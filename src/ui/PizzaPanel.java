@@ -16,10 +16,10 @@ public class PizzaPanel extends JPanel {
         void onSendToOven(Pizza pizza);
     }
 
-    private static final int PIZZA_RADIUS = 165;
-    private static final int SAUCE_RADIUS = 142; 
-    private static final int CHEESE_RADIUS = 138; 
-    private static final int TOPPING_LIMIT_RADIUS = 130; // malzemelerin kenarlardan taşmaması için eklenebileceği max mesafe
+    private static final int PIZZA_RADIUS = 115;
+    private static final int SAUCE_RADIUS = 98; 
+    private static final int CHEESE_RADIUS = 95; 
+    private static final int TOPPING_LIMIT_RADIUS = 88; // malzemelerin kenarlardan taşmaması için eklenebileceği max mesafe
 
     private Pizza currentPizza; 
     private Ingredient selectedIngredient; 
@@ -37,7 +37,8 @@ public class PizzaPanel extends JPanel {
 
         setLayout(new BorderLayout()); // butonları en alta sabitlemek için BorderLayout kullandım
         setPreferredSize(new Dimension(820, 620));
-
+        setOpaque(false);
+        
         initControls(); 
         initMouseInteractions(); 
         updateSelectedButtonHighlight(); 
@@ -48,7 +49,7 @@ public class PizzaPanel extends JPanel {
         bottomContainer.setOpaque(false); // arka planı şeffaf yaptım ki alttaki ahşap tezgâh çizimi görünsün
         bottomContainer.setBorder(BorderFactory.createEmptyBorder(8, 12, 14, 12)); // kenarlardan biraz iç boşluk bıraktım
 
-        JPanel trayPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 8)); // malzemeleri yan yana ortalayarak dizen tepsi paneli
+        JPanel trayPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 6)); // malzemeleri yan yana ortalayarak dizen tepsi paneli
         trayPanel.setBackground(new Color(62, 39, 35, 230)); 
         trayPanel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(new Color(141, 110, 99), 2), // dış çerçeve çizgisi
@@ -64,7 +65,7 @@ public class PizzaPanel extends JPanel {
         JPanel actionPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 14, 6)); // geri al çöpe at ve fırına gönder butonları için üst satır
         actionPanel.setOpaque(false); 
 
-        JButton undoBtn = createActionButton("Undo Last", new Color(245, 124, 0));
+        JButton undoBtn = createActionButton("Undo Last Ing", new Color(245, 124, 0));
         undoBtn.addActionListener(e -> { 
             if (currentPizza.removeLastIngredient()) {
                 repaint(); 
@@ -95,13 +96,13 @@ public class PizzaPanel extends JPanel {
 
     private JButton createIngredientButton(Ingredient ing) {
         JButton btn = new JButton(ing.getDisplayName());
-        btn.setFont(new Font("SansSerif", Font.BOLD, 11)); 
+        btn.setFont(new Font("SansSerif", Font.BOLD, 10)); 
         btn.setMargin(new Insets(2, 2, 2, 2)); 
         btn.setForeground(Color.WHITE); 
         btn.setBackground(ing.getBaseColor().darker()); 
         btn.setFocusPainted(false); 
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR)); // üzerine gelince fare imleci el şeklinde olucak
-        btn.setPreferredSize(new Dimension(98, 42));
+        btn.setPreferredSize(new Dimension(82, 42));
         btn.addActionListener(e -> { 
             selectedIngredient = ing;
             updateSelectedButtonHighlight(); 
@@ -185,7 +186,7 @@ public class PizzaPanel extends JPanel {
         pizzaCenterX = getWidth() / 2; 
         pizzaCenterY = (getHeight() - 115) / 2; 
 
-        drawWoodenCounter(g2); // 1. katman: ahşap tezgâh arka planı
+        //drawWoodenCounter(g2); // 1. katman: ahşap tezgâh arka planı
         drawHeaderBanner(g2); // 2. katman: seçili malzeme bilgi kutusu
         drawPizzaPan(g2, pizzaCenterX, pizzaCenterY); // 3. katman: metal pizza tepsisi
         drawPizzaDough(g2, pizzaCenterX, pizzaCenterY, currentPizza); // 4. katman: pizza hamuru
@@ -224,14 +225,14 @@ public class PizzaPanel extends JPanel {
 
     private void drawHeaderBanner(Graphics2D g2) {
         g2.setColor(new Color(45, 28, 18, 190)); // sol üstteki yarı saydam koyu bilgi kutusu
-        g2.fillRoundRect(18, 14, 310, 44, 14, 14);
+        g2.fillRoundRect(265, 12, 290, 44, 14, 14);
         g2.setColor(new Color(255, 243, 224));
         g2.setFont(new Font("SansSerif", Font.BOLD, 14));
         String activeName = selectedIngredient != null ? selectedIngredient.getDisplayName() : "None";
-        g2.drawString("Selected: " + activeName, 32, 34); 
+        g2.drawString("Selected: " + activeName, 279, 32); 
         g2.setFont(new Font("SansSerif", Font.PLAIN, 11));
         g2.setColor(new Color(215, 204, 200));
-        g2.drawString("Left-click to add  |  Right-click to undo", 32, 50); 
+        g2.drawString("Left-click to add  |  Right-click to undo", 279, 48); 
     }
 
     private void drawPizzaPan(Graphics2D g2, int cx, int cy) {
@@ -481,31 +482,4 @@ public class PizzaPanel extends JPanel {
         this.sendToOvenListener = listener;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
