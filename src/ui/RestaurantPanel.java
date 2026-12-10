@@ -58,7 +58,7 @@ public class RestaurantPanel extends JPanel {
     public RestaurantPanel() {
         setLayout(null);//dezavantajı, farklı ekran boyutlarında yeniden düzenleme gerektiriyor(DÜZELTİLECEK)
         setPreferredSize(new Dimension(780, 310));
-        setOpaque(true);
+        setOpaque(false);
 
         initComponents();
         layoutComponents();
@@ -101,14 +101,14 @@ public class RestaurantPanel extends JPanel {
         customerLabel.setBounds(24, 14, 240, 24);
         patienceBar.setBounds(24, 206, 160, 24);
 
-        orderTextArea.setBounds(218, 86, 305, 135);
+        orderTextArea.setBounds(218, 82, 255, 175);
 
-        scoreLabel.setBounds(555, 18, 195, 44);
+        //scoreLabel.setBounds(555, 18, 195, 44);
 
         add(customerLabel);
         add(patienceBar);
         add(orderTextArea);
-        add(scoreLabel);
+        //add(scoreLabel);
     }
 
     private void initBellTimer() {
@@ -170,11 +170,11 @@ public class RestaurantPanel extends JPanel {
         bellCenterX = Math.max(620, w - 120);
         bellCenterY = counterY + 14;
         
-        drawRestaurantBackdrop(g2, w, h, counterY);
-        drawFestiveDecor(g2, w);
-        drawWallPainting(g2, 555, 76, 195, 116);
+        //drawRestaurantBackdrop(g2, w, h, counterY);
+        //drawFestiveDecor(g2, w);
+        //drawWallPainting(g2, 555, 76, 195, 116);
         drawCustomerCharacter(g2, 104, 126);
-        drawSpeechBubble(g2, 204, 48, 332, 184);
+        drawSpeechBubble(g2, 204, 48, 275, 220);
         drawCounterBell(g2, bellCenterX, bellCenterY);
         
         g2.dispose();
