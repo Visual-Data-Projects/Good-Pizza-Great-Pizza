@@ -40,6 +40,7 @@ public class GameFrame extends JFrame {
     private Random random;
     private Timer patienceTimer;
     private int customerCounter;
+    private boolean shiftFinished;
 
     public GameFrame() {
         setTitle("Pizza Restaurant Simulation - Holiday Edition");
@@ -60,7 +61,19 @@ public class GameFrame extends JFrame {
         JPanel gameScreen = createGameScreen();
 
         resultPanel = new ResultPanel();
-        resultPanel.getRestartButton().addActionListener(e -> startNewGame());
+        resultPanel.getRestartButton().addActionListener((e) -> {
+            if(shiftFinished){
+                startNewGame();
+            } else {
+                cardLayout.show(rootContainer, GAME_CARD);
+                gameClockTimer.start();
+                advanceToNextCustomer();
+            }
+        });
+        
+        JPanel resultWrapper = new JPanel(new GridBagLayout());
+        resultWrapper.setBackground(new Color(18, 48,38));
+        resultWrapper.add(resultPanel);
 
         rootContainer.add(menuPanel, MENU_CARD);
         rootContainer.add(gameScreen, GAME_CARD);
@@ -99,7 +112,7 @@ public class GameFrame extends JFrame {
 
         // Sağ fırın ve servis butonları alanı
         ovenPanel.setOpaque(false);
-        ovenPanel.setBounds(965, 155, 365, 525);
+        ovenPanel.setBounds(955, 220, 260, 465);
 
         // Sağ üst SCORE | TIME LEFT dijital tabelası (Taslaktaki 'e' bölgesi)
         JPanel topHudBoard = createTopScoreBoard();
@@ -231,13 +244,8 @@ public class GameFrame extends JFrame {
                 patienceTimer.stop();
                 scoreManager.addWrongOrder();
                 updateHudScore(scoreManager.getScore());
-                JOptionPane.showMessageDialog(
-                        this,
-                        currentOrder.getCustomer().getName() + " ran out of patience and left! (-20 pts)",
-                        "Customer Left",
-                        JOptionPane.WARNING_MESSAGE
-                );
-                advanceToNextCustomer();
+                
+                showRoundResult(currentOrder.getCustomer().getName() + "Left! (-20 pts)");
             }
         });
     }
@@ -263,6 +271,7 @@ public class GameFrame extends JFrame {
     public void startNewGame() {
         scoreManager.reset();
         customerCounter = 0;
+        shiftFinished = false;
         remainingGameSeconds = GAME_DURATION_SECONDS;
         updateHudClockText();
 
@@ -296,40 +305,51 @@ public class GameFrame extends JFrame {
         patienceTimer.stop();
 
         boolean correct = currentOrder.isOrderCorrect(bakedPizza);
+        String roundTitle;
         if (correct) {
             int remainingPatience = currentOrder.getCustomer().getCurrentPatience();
             scoreManager.addCorrectOrder(remainingPatience);
             updateHudScore(scoreManager.getScore());
-
-            String msg = String.format(
-                    "Great job! Order matched!\nBake Time: %.1f s (%s)\nCurrent Streak: %d",
-                    bakedPizza.getBakeTimeSeconds(),
-                    bakedPizza.getBakeStatus().getLabel(),
-                    scoreManager.getCurrentStreak()
-            );
-            JOptionPane.showMessageDialog(this, msg, "Order Completed", JOptionPane.INFORMATION_MESSAGE);
+            roundTitle = "Great Job! Order Matched! (" + bakedPizza.getBakeStatus().getLabel() + ")";
         } else {
             scoreManager.addWrongOrder();
             updateHudScore(scoreManager.getScore());
-
-            String msg = String.format(
-                    "Wrong recipe or bake level! (-20 pts)\nYour Pizza Status: %s (Target: %s)",
-                    bakedPizza.getBakeStatus().getLabel(),
-                    currentOrder.getTargetBakeStatus().getLabel()
-            );
-            JOptionPane.showMessageDialog(this, msg, "Order Failed", JOptionPane.ERROR_MESSAGE);
-        }
-
-        advanceToNextCustomer();
+            roundTitle = "Wrong Recipe or Bake! (" + bakedPizza.getBakeStatus().getLabel() + ")";
+        }    
+        showRoundResult(roundTitle);
     }
-
+    
+    private void showRoundResult(String roundTitle){
+        if(gameClockTimer != null){
+            gameClockTimer.stop();
+        }
+        if(ovenPanel.getOven().hasPizza()){
+            ovenPanel.getOven().removePizza();
+            ovenPanel.repaint();
+        }
+        pizzaPanel.setPizza(new Pizza());
+        
+        resultPanel.updateResultView(scoreManager);
+        if(customerCounter >= MAX_CUSTOMERS){
+            shiftFinished = true;
+            currentOrder = null;
+            resultPanel.setRoundMode("New Year Shift Complete!", "Play Again");
+        } else {
+            shiftFinished = false;
+            resultPanel.setRoundMode(roundTitle, "Next Customer");
+        }
+        cardLayout.show(rootContainer, RESULT_CARD);
+    }
+    
     private void finishGame() {
         patienceTimer.stop();
         if (gameClockTimer != null) {
             gameClockTimer.stop();
         }
+        shiftFinished = true;
         currentOrder = null;
         resultPanel.updateResultView(scoreManager);
+        resultPanel.setRoundMode("New Year Shift Complete!", "Play Again");
         cardLayout.show(rootContainer, RESULT_CARD);
     }
 
