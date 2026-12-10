@@ -305,6 +305,11 @@ public class ResultPanel extends JPanel {
         }
         repaint();
     }
+    
+    public void setRoundMode(String titleText, String buttonText){
+        titleLabel.setText(titleText);
+        restartButton.setText(titleText);
+    }
 
     public JButton getRestartButton() {//butonun olay yönetimini GameManager'a bıraktım
         return restartButton;
