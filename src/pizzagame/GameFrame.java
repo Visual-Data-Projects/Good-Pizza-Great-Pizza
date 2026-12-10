@@ -106,7 +106,7 @@ public class GameFrame extends JFrame {
         restaurantPanel.setOpaque(false);
         restaurantPanel.setBounds(10, 25, 550, 305);
 
-        // Orta pizza hazırlama tezgâhı ve alt malzeme tepsisi
+        // Orta pizza hazırlama tezgahı ve alt malzeme tepsisi
         pizzaPanel.setOpaque(false);
         pizzaPanel.setBounds(295, 175, 665, 510);
 
@@ -114,13 +114,13 @@ public class GameFrame extends JFrame {
         ovenPanel.setOpaque(false);
         ovenPanel.setBounds(955, 220, 260, 465);
 
-        // Sağ üst SCORE | TIME LEFT dijital tabelası (Taslaktaki 'e' bölgesi)
+        // Sağ üst SCORE | TIME LEFT dijital tabelası
         JPanel topHudBoard = createTopScoreBoard();
         topHudBoard.setBounds(895, 22, 415, 110);
 
         connectPanels();
 
-        // Katman sırası: Arka plan -> Pizza/Fırın -> Müşteri Balonu (üstte kesilmez) -> Skor Tabelası
+        // Katman sırası: Arka plan -> Pizza/Fırın -> Müşteri Balonu -> Skor Tabelası
         layeredPane.add(pizzaPanel, Integer.valueOf(100));
         layeredPane.add(ovenPanel, Integer.valueOf(110));
         layeredPane.add(restaurantPanel, Integer.valueOf(200));
@@ -130,7 +130,7 @@ public class GameFrame extends JFrame {
         return wrapper;
     }
 
-    private JPanel createTopScoreBoard() {
+    private JPanel createTopScoreBoard() { //score tabelasının oluşumu
         JPanel board = new JPanel(new GridLayout(1, 2)) {
             @Override
             protected void paintComponent(Graphics g) {
@@ -214,7 +214,7 @@ public class GameFrame extends JFrame {
         }
     }
 
-    private void connectPanels() {
+    private void connectPanels() { //pizzapanelden çıkan pizzayı ovenpanele ordan da değerlendirme metotuna bağlar
         pizzaPanel.setSendToOvenListener(preparedPizza -> {
             boolean loaded = ovenPanel.loadPizzaIntoOven(preparedPizza);
             if (loaded) {
@@ -232,7 +232,7 @@ public class GameFrame extends JFrame {
         ovenPanel.setServePizzaListener(this::evaluateAndServePizza);
     }
 
-    private void initPatienceTimer() {
+    private void initPatienceTimer() { //müşteri sabrını (1.8 sn azalan) ve vardiya süresini(2 dk-1 sn azalan) yönetir
         patienceTimer = new Timer(1800, e -> {
             if (currentOrder == null) {
                 return;
@@ -257,6 +257,11 @@ public class GameFrame extends JFrame {
                 updateHudClockText();
             } else {
                 gameClockTimer.stop();
+                patienceTimer.stop();
+                if(currentOrder != null){
+                    scoreManager.addWrongOrder();
+                    updateHudScore(scoreManager.getScore());
+                }
                 JOptionPane.showMessageDialog(
                         this,
                         "Time is up! Let's check your final score.",
@@ -268,7 +273,7 @@ public class GameFrame extends JFrame {
         });
     }
 
-    public void startNewGame() {
+    public void startNewGame() { //oyunu yeniden başlatır 
         scoreManager.reset();
         customerCounter = 0;
         shiftFinished = false;
@@ -287,7 +292,7 @@ public class GameFrame extends JFrame {
         advanceToNextCustomer();
     }
 
-    private void advanceToNextCustomer() {
+    private void advanceToNextCustomer() { // max 5 müşteriye kadar random sipariş üretir
         if (customerCounter >= MAX_CUSTOMERS) {
             finishGame();
             return;
@@ -298,7 +303,7 @@ public class GameFrame extends JFrame {
         patienceTimer.start();
     }
 
-    private void evaluateAndServePizza(Pizza bakedPizza) {
+    private void evaluateAndServePizza(Pizza bakedPizza) { //servis edilen pizzayı siparişler kıyaslar
         if (currentOrder == null || bakedPizza == null) {
             return;
         }
@@ -319,8 +324,8 @@ public class GameFrame extends JFrame {
         showRoundResult(roundTitle);
     }
     
-    private void showRoundResult(String roundTitle){
-        if(gameClockTimer != null){
+    private void showRoundResult(String roundTitle){ //müşterilerden sonra ara sonu. ekranını ve tüm müşteriler
+        if(gameClockTimer != null){ //tamamlanınca sonucu gösterir
             gameClockTimer.stop();
         }
         if(ovenPanel.getOven().hasPizza()){
@@ -346,6 +351,12 @@ public class GameFrame extends JFrame {
         if (gameClockTimer != null) {
             gameClockTimer.stop();
         }
+        if(ovenPanel.getOven().hasPizza()){
+            ovenPanel.getOven().removePizza();
+            ovenPanel.repaint();
+        }
+        pizzaPanel.setPizza(new Pizza());
+        
         shiftFinished = true;
         currentOrder = null;
         resultPanel.updateResultView(scoreManager);

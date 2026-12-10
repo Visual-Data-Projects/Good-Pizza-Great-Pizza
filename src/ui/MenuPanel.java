@@ -42,7 +42,7 @@ public class MenuPanel extends JPanel {
         JButton howToPlayButton = createMenuButton("HOW TO PLAY", new Color(185, 35, 45));
         JButton exitButton = createMenuButton("EXIT", new Color(120, 42, 42));
 
-        startButton.addActionListener(e -> { // start butonuna tıklanınca dinleyici üzerinden oyun ekranına geçişi tetikle
+        startButton.addActionListener(e -> { // start butonuna tıklanınca listener üzerinden oyun ekranına geçişi tetikle
             if (startGameListener != null) {
                 startGameListener.onStartGame();
             }
@@ -81,7 +81,7 @@ public class MenuPanel extends JPanel {
         });
         lightsTimer.start();
 
-        snowTimer = new Timer(35, e -> { // kar tanelerini aşağı kaydırıp ekranı yeniden çizdir (~28 FPS)
+        snowTimer = new Timer(35, e -> { // kar tanelerini aşağı kaydırıp ekranı yeniden çizdir
             updateSnowflakes();
             repaint();
         });
