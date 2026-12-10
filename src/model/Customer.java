@@ -7,7 +7,7 @@ public class Customer {
     private int currentPatience;
 
     public Customer(String name, int maxPatience) {
-        this.name = (name == null || name.isBlank()) ? "Müşteri" : name;
+        this.name = (name == null || name.isBlank()) ? "Customer" : name;
         this.maxPatience =Math.max(1, maxPatience);
         this.currentPatience = maxPatience;
     }

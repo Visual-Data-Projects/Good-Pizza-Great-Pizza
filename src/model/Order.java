@@ -37,7 +37,7 @@ public class Order {
             throw new IllegalArgumentException("Random cannot be null");
             
         }
-        Customer customer = new Customer("Customer #" + customerIndex, 60);
+        Customer customer = new Customer("Customer #" + customerIndex, 40);
         Set<Ingredient> wanted = EnumSet.of(Ingredient.TOMATO_SAUCE,
                 Ingredient.CHEESE);
         

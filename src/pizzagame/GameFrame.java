@@ -334,7 +334,7 @@ public class GameFrame extends JFrame {
     }
 
     /**
-     * Taslaktaki bütünleşik mutfak duvarı (fayans + yılbaşı ışıkları) ve tek parça ahşap tezgâh arka planı.
+- Taslaktaki bütünleşik mutfak duvarı (fayans + yılbaşı ışıkları) ve tek parça ahşap tezgâh arka planı.
      */
     private static class KitchenBackgroundPanel extends JPanel {
         @Override

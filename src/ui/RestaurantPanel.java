@@ -49,8 +49,8 @@ public class RestaurantPanel extends JPanel {
     private int patiencePct = 0;
 
     //zil
-    private int bellCenterX = 655;
-    private int bellCenterY = 258;
+    private int bellCenterX = 104;
+    private int bellCenterY = 268;
     private int bellRadius = 24;
     private boolean bellRinging = false;
     private Timer bellResetTimer;
@@ -71,14 +71,6 @@ public class RestaurantPanel extends JPanel {
         customerLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
         customerLabel.setForeground(new Color(155, 32, 32));
 
-        scoreLabel = new JLabel("Score:0", SwingConstants.CENTER);
-        scoreLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
-        scoreLabel.setForeground(SCORE_GOLD);
-        scoreLabel.setOpaque(true);
-        scoreLabel.setBackground(SCORE_BG);
-
-        scoreLabel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(SCORE_BORDER, 2, true), new EmptyBorder(6, 14, 6, 14)
-        ));
 
         patienceBar = new JProgressBar(0, 100);
         patienceBar.setValue(100);
@@ -101,14 +93,14 @@ public class RestaurantPanel extends JPanel {
         customerLabel.setBounds(24, 14, 240, 24);
         patienceBar.setBounds(24, 206, 160, 24);
 
-        orderTextArea.setBounds(218, 82, 255, 175);
+        orderTextArea.setBounds(218, 82, 255,205);
 
-        scoreLabel.setBounds(555, 18, 195, 44);
+//        scoreLabel.setBounds(555, 18, 195, 44);
 
         add(customerLabel);
         add(patienceBar);
         add(orderTextArea);
-        add(scoreLabel);
+//        add(scoreLabel);
     }
 
     private void initBellTimer() {
@@ -162,19 +154,8 @@ public class RestaurantPanel extends JPanel {
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
 
-        int w = getWidth();
-        int h = getHeight();
-        int counterY = (int) (h * 0.78);
-
-        //zil konumu:
-        bellCenterX = Math.max(620, w - 120);
-        bellCenterY = counterY + 14;
-
-        drawRestaurantBackdrop(g2, w, h, counterY);
-        drawFestiveDecor(g2, w);
-        drawWallPainting(g2, 555, 76, 195, 116);
         drawCustomerCharacter(g2, 104, 126);
-        drawSpeechBubble(g2, 204, 48, 275, 220);
+        drawSpeechBubble(g2, 204, 48, 275, 248);
         drawCounterBell(g2, bellCenterX, bellCenterY);
 
         g2.dispose();
@@ -380,7 +361,7 @@ public class RestaurantPanel extends JPanel {
             g2.setStroke(new BasicStroke(3f));
             g2.drawOval(x - 32, cy - 22, 64, 34);
 
-            g2.setColor(SCORE_GOLD);
+            g2.setColor(new Color(185, 52, 42));
             g2.setFont(new Font("SansSerif", Font.BOLD, 11));
             g2.drawString("DING!", x - 14, cy - 26);
         }
@@ -403,7 +384,7 @@ public class RestaurantPanel extends JPanel {
         g2.fillOval(x - 4, cy - 18, 8, 6);
 
         // Etiket
-        g2.setColor(new Color(255, 243, 214));
+        g2.setColor(new Color(62, 39, 35));
         g2.setFont(new Font("SansSerif", Font.BOLD, 10));
         g2.drawString("BELL", x - 11, cy + 23);
     }
@@ -444,6 +425,6 @@ public class RestaurantPanel extends JPanel {
     }
 
     public void updateScore(int score) {
-        scoreLabel.setText("Score:" + score);
+//        scoreLabel.setText("Score:" + score);
     }
 }

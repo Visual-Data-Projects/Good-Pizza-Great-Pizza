@@ -201,27 +201,13 @@ public class ResultPanel extends JPanel {
         }
         scoreLabel.setText("Total Score: " + scoreManager.getScore());
         correctLabel.setText("Correct Orders: " + scoreManager.getCorrectCount());
-        wrongLabel.setText("Incorrect/Missed Orders:" + scoreManager.getWrongCount());
+        wrongLabel.setText("Incorrect/Missed Orders: " + scoreManager.getWrongCount());
     }
 
     public JButton getRestartButton() {//butonun olay yönetimini GameManager'a bıraktım
         return restartButton;
-    }
-    public static void main(String[] args) {
-    SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("Test - ResultPanel (New Year)");
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
-            ResultPanel panel = new ResultPanel();
-            panel.scoreLabel.setText("Total Score: 240");
-            panel.correctLabel.setText("Correct Orders: 3");
-            panel.wrongLabel.setText("Incorrect / Missed Orders: 1");
-
-            frame.add(panel);
-            frame.pack();
-            frame.setLocationRelativeTo(null);
-            frame.setVisible(true);
-        });
+    
+  
     }
 
     }

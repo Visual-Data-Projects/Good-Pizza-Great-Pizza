@@ -102,7 +102,7 @@ public class PizzaPanel extends JPanel {
         btn.setBackground(ing.getBaseColor().darker()); 
         btn.setFocusPainted(false); 
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR)); // üzerine gelince fare imleci el şeklinde olucak
-        btn.setPreferredSize(new Dimension(82, 42));
+        btn.setPreferredSize(new Dimension(88, 42));
         btn.addActionListener(e -> { 
             selectedIngredient = ing;
             updateSelectedButtonHighlight(); 
