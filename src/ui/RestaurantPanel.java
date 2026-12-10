@@ -14,8 +14,8 @@ import java.awt.RenderingHints;
 import java.awt.Toolkit;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.util.EnumMap;
-import java.util.Map;
+import java.util.EnumMap;//test için
+import java.util.Map;//test için
 import javax.swing.BorderFactory;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
@@ -24,7 +24,7 @@ import javax.swing.border.EmptyBorder;
 import model.Customer;
 import model.Ingredient;
 import model.Order;
-import model.Pizza;
+import model.Pizza;//test için
 
 public class RestaurantPanel extends JPanel {
 
@@ -45,7 +45,6 @@ public class RestaurantPanel extends JPanel {
     private JLabel scoreLabel;
     private JProgressBar patienceBar;
     private JTextArea orderTextArea;
-
     private boolean hasActiveCustomer = false;
     private int patiencePct = 0;
 
@@ -57,7 +56,7 @@ public class RestaurantPanel extends JPanel {
     private Timer bellResetTimer;
 
     public RestaurantPanel() {
-        setLayout(null);
+        setLayout(null);//dezavantajı, farklı ekran boyutlarında yeniden düzenleme gerektiriyor(DÜZELTİLECEK)
         setPreferredSize(new Dimension(780, 310));
         setOpaque(true);
 
@@ -77,6 +76,7 @@ public class RestaurantPanel extends JPanel {
         scoreLabel.setForeground(SCORE_GOLD);
         setOpaque(true);
         scoreLabel.setBackground(SCORE_BG);
+       
         scoreLabel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(SCORE_BORDER, 2, true), new EmptyBorder(6, 14, 6, 14)
         ));
 

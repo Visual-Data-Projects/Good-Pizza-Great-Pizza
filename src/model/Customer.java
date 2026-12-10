@@ -11,7 +11,7 @@ public class Customer {
         this.maxPatience =Math.max(1, maxPatience);
         this.currentPatience = maxPatience;
     }
-
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     
     public void decreasePatience(int amount) {
         if (amount <= 0) {
             return;

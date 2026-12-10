@@ -200,11 +200,11 @@ public class ResultPanel extends JPanel {
             return;
         }
         scoreLabel.setText("Total Score: " + scoreManager.getScore());
-        correctLabel.setText("Correct Order: " + scoreManager.getCorrectCount());
-        wrongLabel.setText("Incorrect/Missed Order:" + scoreManager.getWrongCount());
+        correctLabel.setText("Correct Orders: " + scoreManager.getCorrectCount());
+        wrongLabel.setText("Incorrect/Missed Orders:" + scoreManager.getWrongCount());
     }
 
-    public JButton getRestartButton() {
+    public JButton getRestartButton() {//butonun olay yönetimini GameManager'a bıraktım
         return restartButton;
     }
     public static void main(String[] args) {
