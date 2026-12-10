@@ -64,7 +64,10 @@ public class GameFrame extends JFrame {
 
         rootContainer.add(menuPanel, MENU_CARD);
         rootContainer.add(gameScreen, GAME_CARD);
-        rootContainer.add(resultPanel, RESULT_CARD);
+        JPanel resultHolder = new JPanel(new GridBagLayout());
+        resultHolder.setBackground(new Color(22, 54, 42));
+        resultHolder.add(resultPanel);
+        rootContainer.add(resultHolder, RESULT_CARD);
 
         add(rootContainer);
         initPatienceTimer();

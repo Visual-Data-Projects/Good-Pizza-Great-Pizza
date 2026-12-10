@@ -4,6 +4,7 @@ import javax.swing.*;
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Cursor;
 import java.awt.Font;
@@ -19,6 +20,7 @@ import javax.swing.border.EmptyBorder;
 import manager.ScoreManager;
 
 public class ResultPanel extends JPanel {
+    
     private static final Color BG_COLOR = new Color(248, 242, 232);
     private static final Color STATS_BG = new Color(255, 253, 249);
     private static final Color BORDER_FESTIVE = new Color(185, 52, 42);
@@ -29,7 +31,10 @@ public class ResultPanel extends JPanel {
     private static final Color BUTTON_BG = new Color(38, 122, 74);
     private static final Color BUTTON_BORDER = new Color(235, 190, 75);
     
+   
     private JLabel titleLabel;
+    private JLabel rankLabel;
+    private int earnedStars = 1;
     private JLabel scoreLabel;
     private JLabel correctLabel;
     private JLabel wrongLabel;
@@ -48,6 +53,16 @@ public class ResultPanel extends JPanel {
         titleLabel = new JLabel("New Year Shift Complete!", SwingConstants.CENTER);
         titleLabel.setForeground(TEXT_CRIMSON);
         titleLabel.setFont(new Font("SansSerif", Font.BOLD, 22));
+        
+        rankLabel = new JLabel("Rank: Kitchen Trainee", SwingConstants.CENTER);
+        rankLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
+        rankLabel.setForeground(new Color(145, 92, 14));
+        rankLabel.setOpaque(true);
+        rankLabel.setBackground(new Color(255, 240, 180));
+        rankLabel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BUTTON_BORDER, 1, true),
+                new EmptyBorder(4, 14, 4, 14)
+        ));
 
         Font statFont = new Font("SansSerif", Font.BOLD, 16);
 
@@ -87,7 +102,19 @@ public class ResultPanel extends JPanel {
         statsPanel.add(correctLabel);
         statsPanel.add(wrongLabel);
 
-        add(titleLabel, BorderLayout.NORTH);
+        JPanel northPanel = new JPanel();
+        northPanel.setLayout(new BoxLayout(northPanel, BoxLayout.Y_AXIS));
+        northPanel.setOpaque(false);
+
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        rankLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        northPanel.add(Box.createVerticalStrut(54)); // Üstteki yıldızlı altın madalya çizimi için boşluk
+        northPanel.add(titleLabel);
+        northPanel.add(Box.createVerticalStrut(8));
+        northPanel.add(rankLabel);
+
+        add(northPanel, BorderLayout.NORTH);
         add(statsPanel, BorderLayout.CENTER);
         add(restartButton, BorderLayout.SOUTH);
     }
@@ -101,9 +128,14 @@ public class ResultPanel extends JPanel {
 
         int w = getWidth();
         int h = getHeight();
+        
+        MenuPanel.drawStringLights(g2, w, true);
 
         drawSnowflakes(g2, w, h);
         // Sol üst köşede küçük kardanadam
+        
+        drawGoldMedal(g2, w / 2, 52, earnedStars);
+        
         drawSnowman(g2, 46, 52, 0.72f);
         // Sağ üstte ve alt köşelerde hediye kutuları
         drawGiftBox(g2, w - 68, 22, 34, 30, new Color(205, 38, 52), new Color(255, 215, 90));
@@ -192,6 +224,59 @@ public class ResultPanel extends JPanel {
         g2.drawRoundRect(x, y + 5, w, h - 5, 5, 5);
     }
     
+    private void drawGoldMedal(Graphics2D g2, int cx, int cy, int stars) {
+        // Kırmızı-yeşil V şeklinde madalya kurdelesi
+        Polygon leftRibbon = new Polygon(
+                new int[]{cx - 18, cx - 6, cx - 2, cx - 12},
+                new int[]{cy - 28, cy - 28, cy - 6, cy - 6},
+                4
+        );
+        Polygon rightRibbon = new Polygon(
+                new int[]{cx + 18, cx + 6, cx + 2, cx + 12},
+                new int[]{cy - 28, cy - 28, cy - 6, cy - 6},
+                4
+        );
+        g2.setColor(new Color(195, 38, 48));
+        g2.fill(leftRibbon);
+        g2.setColor(new Color(34, 130, 68));
+        g2.fill(rightRibbon);
+
+        // Altın madalya gövdesi
+        g2.setColor(new Color(218, 165, 32));
+        g2.fillOval(cx - 22, cy - 12, 44, 44);
+        g2.setColor(new Color(255, 220, 90));
+        g2.fillOval(cx - 18, cy - 8, 36, 36);
+
+        g2.setColor(new Color(165, 112, 18));
+        g2.setStroke(new BasicStroke(2f));
+        g2.drawOval(cx - 22, cy - 12, 44, 44);
+
+        // Madalya içindeki yıldız(lar)
+        g2.setColor(new Color(175, 42, 38));
+        if (stars >= 3) {
+            drawMiniStar(g2, cx - 9, cy + 11, 5);
+            drawMiniStar(g2, cx, cy + 7, 6);
+            drawMiniStar(g2, cx + 9, cy + 11, 5);
+        } else if (stars == 2) {
+            drawMiniStar(g2, cx - 6, cy + 10, 6);
+            drawMiniStar(g2, cx + 6, cy + 10, 6);
+        } else {
+            drawMiniStar(g2, cx, cy + 10, 7);
+        }
+    }
+
+    private void drawMiniStar(Graphics2D g2, int cx, int cy, int r) {
+        int[] xPts = new int[10];
+        int[] yPts = new int[10];
+        for (int i = 0; i < 10; i++) {
+            double angle = -Math.PI / 2 + i * (Math.PI / 5);
+            double radius = (i % 2 == 0) ? r : r * 0.45;
+            xPts[i] = cx + (int) Math.round(Math.cos(angle) * radius);
+            yPts[i] = cy + (int) Math.round(Math.sin(angle) * radius);
+        }
+        g2.fillPolygon(xPts, yPts, 10);
+    }
+    
     public void updateResultView(ScoreManager scoreManager) {
         if (scoreManager == null) {
             scoreLabel.setText("Total Score: 0");
@@ -202,6 +287,23 @@ public class ResultPanel extends JPanel {
         scoreLabel.setText("Total Score: " + scoreManager.getScore());
         correctLabel.setText("Correct Orders: " + scoreManager.getCorrectCount());
         wrongLabel.setText("Incorrect/Missed Orders: " + scoreManager.getWrongCount());
+        
+        int score = scoreManager.getScore();
+        scoreLabel.setText("Total Score: " + score);
+        correctLabel.setText("Correct Orders: " + scoreManager.getCorrectCount());
+        wrongLabel.setText("Incorrect / Missed Orders: " + scoreManager.getWrongCount());
+
+        if (score >= 400) {
+            earnedStars = 3;
+            rankLabel.setText("★★★ Master Holiday Chef ★★★");
+        } else if (score >= 200) {
+            earnedStars = 2;
+            rankLabel.setText("★★ Rising Pizza Maker ★★");
+        } else {
+            earnedStars = 1;
+            rankLabel.setText("★ Kitchen Trainee ★");
+        }
+        repaint();
     }
 
     public JButton getRestartButton() {//butonun olay yönetimini GameManager'a bıraktım
