@@ -14,8 +14,8 @@ import java.awt.RenderingHints;
 import java.awt.Toolkit;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.util.EnumMap;
-import java.util.Map;
+import java.util.EnumSet;
+import java.util.Set;
 import javax.swing.BorderFactory;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
@@ -24,7 +24,7 @@ import javax.swing.border.EmptyBorder;
 import model.Customer;
 import model.Ingredient;
 import model.Order;
-import model.Pizza;
+import model.Pizza;//test için
 
 public class RestaurantPanel extends JPanel {
 
@@ -45,19 +45,18 @@ public class RestaurantPanel extends JPanel {
     private JLabel scoreLabel;
     private JProgressBar patienceBar;
     private JTextArea orderTextArea;
-
     private boolean hasActiveCustomer = false;
     private int patiencePct = 0;
 
     //zil
-    private int bellCenterX = 655;
-    private int bellCenterY = 258;
+    private int bellCenterX = 104;
+    private int bellCenterY = 268;
     private int bellRadius = 24;
     private boolean bellRinging = false;
     private Timer bellResetTimer;
 
     public RestaurantPanel() {
-        setLayout(null);
+        setLayout(null);//dezavantajı, farklı ekran boyutlarında yeniden düzenleme gerektiriyor(DÜZELTİLECEK)
         setPreferredSize(new Dimension(780, 310));
         setOpaque(false);
 
@@ -72,13 +71,6 @@ public class RestaurantPanel extends JPanel {
         customerLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
         customerLabel.setForeground(new Color(155, 32, 32));
 
-        scoreLabel = new JLabel("Score:0", SwingConstants.CENTER);
-        scoreLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
-        scoreLabel.setForeground(SCORE_GOLD);
-        setOpaque(true);
-        scoreLabel.setBackground(SCORE_BG);
-        scoreLabel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(SCORE_BORDER, 2, true), new EmptyBorder(6, 14, 6, 14)
-        ));
 
         patienceBar = new JProgressBar(0, 100);
         patienceBar.setValue(100);
@@ -101,14 +93,14 @@ public class RestaurantPanel extends JPanel {
         customerLabel.setBounds(24, 14, 240, 24);
         patienceBar.setBounds(24, 206, 160, 24);
 
-        orderTextArea.setBounds(218, 82, 255, 175);
+        orderTextArea.setBounds(218, 82, 255,205);
 
-        //scoreLabel.setBounds(555, 18, 195, 44);
+//        scoreLabel.setBounds(555, 18, 195, 44);
 
         add(customerLabel);
         add(patienceBar);
         add(orderTextArea);
-        //add(scoreLabel);
+//        add(scoreLabel);
     }
 
     private void initBellTimer() {
@@ -162,21 +154,10 @@ public class RestaurantPanel extends JPanel {
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
 
-        int w = getWidth();
-        int h = getHeight();
-        int counterY = (int) (h * 0.78);
-        
-        //zil konumu:
-        bellCenterX = Math.max(620, w - 120);
-        bellCenterY = counterY + 14;
-        
-        //drawRestaurantBackdrop(g2, w, h, counterY);
-        //drawFestiveDecor(g2, w);
-        //drawWallPainting(g2, 555, 76, 195, 116);
         drawCustomerCharacter(g2, 104, 126);
-        drawSpeechBubble(g2, 204, 48, 275, 220);
+        drawSpeechBubble(g2, 204, 48, 275, 248);
         drawCounterBell(g2, bellCenterX, bellCenterY);
-        
+
         g2.dispose();
     }
 
@@ -233,9 +214,8 @@ public class RestaurantPanel extends JPanel {
             g2.fillOval(f[0], f[1], f[2], f[2]);
         }
     }
-    
-     // Duvara asılı yılbaşı ve pizza temalı küçük tablo:
-     
+
+    // Duvara asılı yılbaşı ve pizza temalı küçük tablo:
     private void drawWallPainting(Graphics2D g2, int x, int y, int w, int h) {
         // Askı ipi ve çivi
         g2.setColor(new Color(95, 70, 50));
@@ -370,6 +350,7 @@ public class RestaurantPanel extends JPanel {
         g2.setFont(new Font("SansSerif", Font.BOLD, 13));
         g2.drawString(hasActiveCustomer ? "CUSTOMER ORDER" : "NO ACTIVE ORDER", x + 14, y + 24);
     }
+
     private void drawCounterBell(Graphics2D g2, int cx, int cy) {
         int shakeOffset = bellRinging ? 2 : 0;
         int x = cx + shakeOffset;
@@ -380,7 +361,7 @@ public class RestaurantPanel extends JPanel {
             g2.setStroke(new BasicStroke(3f));
             g2.drawOval(x - 32, cy - 22, 64, 34);
 
-            g2.setColor(SCORE_GOLD);
+            g2.setColor(new Color(185, 52, 42));
             g2.setFont(new Font("SansSerif", Font.BOLD, 11));
             g2.drawString("DING!", x - 14, cy - 26);
         }
@@ -403,7 +384,7 @@ public class RestaurantPanel extends JPanel {
         g2.fillOval(x - 4, cy - 18, 8, 6);
 
         // Etiket
-        g2.setColor(new Color(255, 243, 214));
+        g2.setColor(new Color(62, 39, 35));
         g2.setFont(new Font("SansSerif", Font.BOLD, 10));
         g2.drawString("BELL", x - 11, cy + 23);
     }
@@ -439,65 +420,11 @@ public class RestaurantPanel extends JPanel {
             patienceBar.setForeground(ACCENT_RED);
         }
 
-//        StringBuilder sb = new StringBuilder();
-//        sb.append("target cooking level: ").append(order.getTargetBakeStatus().getLabel()).append("\n");
-//        sb.append("Required Ingredients:\n");
-//
-//        for (Map.Entry<Ingredient, Integer> entry : order.getRequiredIngredients().entrySet()) {
-//            sb.append("- ").append(entry.getKey().getDisplayName())
-//                    .append(" x").append(entry.getValue()).append("\n");
-//        }
-//        orderTextArea.setText(sb.toString());
         orderTextArea.setText(order.getOrderSummary());
         repaint();
     }
 
     public void updateScore(int score) {
-        scoreLabel.setText("Score:" + score);
-    }
-
-    public static void main(String[] args) {
-     SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("Test - RestaurantPanel (New Year + Bell)");
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
-            RestaurantPanel panel = new RestaurantPanel();
-            Customer sampleCustomer = new Customer("Müşteri #1", 40);
-            sampleCustomer.decreasePatience(10);
-
-            Map<Ingredient, Integer> req = new EnumMap<>(Ingredient.class);
-            req.put(Ingredient.TOMATO_SAUCE, 1);
-            req.put(Ingredient.CHEESE, 1);
-            req.put(Ingredient.PEPPERONI, 2);
-
-            Order sampleOrder = new Order(sampleCustomer, req, Pizza.BakeStatus.IDEAL);
-            panel.updateOrderView(sampleOrder);
-            panel.updateScore(120);
-
-            frame.add(panel);
-            frame.pack();
-            frame.setLocationRelativeTo(null);
-            frame.setVisible(true);
-        });
+//        scoreLabel.setText("Score:" + score);
     }
 }
-/*
-1.hafta:
-Aktif müşteriyi, sabır çubuğunu (JProgressBar), istenen pişme ve malzeme listesini (JTextArea) ve teslim butonunu (JButton) barındıran JPanel bileşenini kurdum
-BorderLayout ile üstte müşteri/sabır (topPanel), ortada sipariş metni, altta Deliver the order butonu yerleştirildi
-updateOrderView(order)->sipariş null ise ekranı temizler;doluysa sabır çubuğu sınır/değerini günceller ve StringBuilder ile malzeme satırlarını ekrana basar.
-getServeButton()->butonu dışarı açarak GameManager'a bağlanmayı sağlar
-2.hafta:
-Renk değerlerini sınıf başında private static final Color olarak yazdım renkleri tek yerden yönetmek için. Sabır yüzdesine göre ilerleme çubuğunun rengi yeşil, turuncu ve kırmızıya dönüyo oyuncuya görsel uyarı veriyo.
-Sonradan siparişin pişme seviyesini ve malzeme listesini metne çevirme işini Order sınıfının kendi sorumluluğu yaptım burda saedece görüntüleme olacak
-Anlık puan göstegesi ekledim -> Oyuncu sipariş üzerinde çalışırken sağ üstte o anki puanını görebilir ->scoreLabel ve updateScore metodu eklendi
-serveButton görevi OvanPanel sorumluluğuna bırakıldı ve silindş(çift aksiyon riski doğurmamak için)
-DEĞİŞİKLİKLER:
-BG_COLOR ile tek bir panel yapmıştım krem renginde.Onun yerine WALL_COLOR ve COUNTER_COLOR ekledim(üstte duvar altta tezgah yapabilmek için)
-COUNTER_LINE: Duvar ile tezgâhın birleştiği yatay çizgi için.
-CARD_COLOR: Siparişin yazıldığı konuşma balonunun içi için.
-Yeni eklenen çizimlerin yerleşimleri için setLayout(null) ve setBounds kullandım 
-Paintcomponent eklendi
-hasActiveCustomer ve patiencePct eklendi
-YILBAŞI teması için görseller güncellendi(kar taneleri,yılbaşı şapkası,ışıklar,zil,tablo)
-*/
