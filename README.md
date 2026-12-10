@@ -1,1 +1,1 @@
-müthiş pizza oyunu.java :>
+oyun bitti şuan tamamen oynanabiliyor
