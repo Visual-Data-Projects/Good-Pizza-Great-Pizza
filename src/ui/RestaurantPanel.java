@@ -46,6 +46,7 @@ public class RestaurantPanel extends JPanel {
     private JProgressBar patienceBar;
     private JTextArea orderTextArea;
     private boolean hasActiveCustomer = false;
+    private boolean isVipCustomer = false;
     private int patiencePct = 0;
 
     //zil
@@ -285,47 +286,63 @@ public class RestaurantPanel extends JPanel {
             g2.drawString("?", cx - 5, cy + 7);
             return;
         }
-
-        // Gövde
-        g2.setColor(new Color(38, 122, 74));
+        g2.setColor(isVipCustomer ? new Color(205, 38, 52) : new Color(38, 122, 74));
         g2.fillRoundRect(cx - 34, cy + 16, 68, 56, 22, 22);
 
-        // Kazak yakasında kırmızı yılbaşı detayı
-        g2.setColor(new Color(205, 38, 52));
-        g2.fillRoundRect(cx - 14, cy + 20, 28, 7, 4, 4);
+        if (isVipCustomer) {
+            // Noel Baba'nın beyaz ceket şeridi ve altın tokalı siyah kemeri
+            g2.setColor(Color.WHITE);
+            g2.fillRect(cx - 5, cy + 18, 10, 52);
+            g2.setColor(new Color(35, 30, 28));
+            g2.fillRect(cx - 34, cy + 44, 68, 9);
+            g2.setColor(SCORE_GOLD);
+            g2.drawRect(cx - 7, cy + 43, 14, 11);
+        } else {
+            // Normal müşteri kazak yakası detayı
+            g2.setColor(new Color(205, 38, 52));
+            g2.fillRoundRect(cx - 14, cy + 20, 28, 7, 4, 4);
+        }
 
-        // yüz
+        // 2. Yüz
         g2.setColor(new Color(246, 208, 172));
         g2.fillOval(cx - 25, cy - 32, 50, 50);
 
-        // Yılbaşı şapkası
+        // 3. Yılbaşı şapkası ve beyaz ponponu
         Polygon hat = new Polygon(
                 new int[]{cx - 25, cx + 25, cx + 8},
                 new int[]{cy - 28, cy - 28, cy - 58},
                 3
         );
-
         g2.setColor(new Color(205, 38, 52));
         g2.fill(hat);
 
-        //şapkada ponpon kenar bandı
         g2.setColor(Color.WHITE);
         g2.fillRoundRect(cx - 27, cy - 32, 54, 8, 6, 6);
         g2.fillOval(cx + 3, cy - 64, 12, 12);
 
-        // Gözler
-        g2.setColor(TEXT_DARK);
-        g2.fillOval(cx - 10, cy - 13, 5, 5);
-        g2.fillOval(cx + 6, cy - 13, 5, 5);
+        // 4. VIP Noel Baba ise beyaz sakal ve bıyık (gözlerden ÖNCE çizilir ki gözleri kapatmasın)
+        if (isVipCustomer) {
+            g2.setColor(Color.WHITE);
+            g2.fillArc(cx - 24, cy - 6, 48, 40, 180, 180);
+            g2.fillOval(cx - 16, cy - 2, 16, 7);
+            g2.fillOval(cx, cy - 2, 16, 7);
+        }
 
-        // Sabır durumuna göre ifade değişimi
-        g2.setStroke(new BasicStroke(2.2f));
-        if (patiencePct >= 60) {
-            g2.drawArc(cx - 9, cy - 6, 18, 12, 200, 140);
-        } else if (patiencePct >= 30) {
-            g2.drawLine(cx - 8, cy + 3, cx + 8, cy + 3);
-        } else {
-            g2.drawArc(cx - 9, cy + 2, 18, 12, 20, 140);
+        // 5. Gözler (sakalın üstünde kalacak şekilde biraz yukarıda)
+        g2.setColor(TEXT_DARK);
+        g2.fillOval(cx - 10, cy - 15, 5, 5);
+        g2.fillOval(cx + 6, cy - 15, 5, 5);
+
+        // 6. Sabır durumuna göre ağız ifadesi (sadece normal müşteride görünür)
+        if (!isVipCustomer) {
+            g2.setStroke(new BasicStroke(2.2f));
+            if (patiencePct >= 60) {
+                g2.drawArc(cx - 9, cy - 6, 18, 12, 200, 140);
+            } else if (patiencePct >= 30) {
+                g2.drawLine(cx - 8, cy + 3, cx + 8, cy + 3);
+            } else {
+                g2.drawArc(cx - 9, cy + 2, 18, 12, 20, 140);
+            }
         }
     }
 
@@ -340,16 +357,19 @@ public class RestaurantPanel extends JPanel {
                 3
         );
         g2.fill(pointer);
-
-        g2.setColor(CARD_BORDER);
-        g2.setStroke(new BasicStroke(2f));
+        
+        g2.setColor(isVipCustomer ? new Color(225, 165, 25) : CARD_BORDER);
+        g2.setStroke(new BasicStroke(isVipCustomer ? 3f : 2f));
         g2.drawRoundRect(x, y, w, h, 16, 16);
         g2.drawPolygon(pointer);
-
-        g2.setColor(new Color(185, 38, 42));
+        
+        g2.setColor(isVipCustomer ? new Color(175, 110, 10) : new Color(185, 38, 42));
         g2.setFont(new Font("SansSerif", Font.BOLD, 13));
-        g2.drawString(hasActiveCustomer ? "CUSTOMER ORDER" : "NO ACTIVE ORDER", x + 14, y + 24);
+        String header = !hasActiveCustomer ? "NO ACTIVE ORDER"
+                : (isVipCustomer ? "★ VIP SANTA ORDER (2X PTS) ★" : "CUSTOMER ORDER");
+        g2.drawString(header, x + 14, y + 24);
     }
+    
 
     private void drawCounterBell(Graphics2D g2, int cx, int cy) {
         int shakeOffset = bellRinging ? 2 : 0;
@@ -392,6 +412,7 @@ public class RestaurantPanel extends JPanel {
     public void updateOrderView(Order order) {
         if (order == null) {
             hasActiveCustomer = false;
+            isVipCustomer = false;
             patiencePct = 0;
             customerLabel.setText("Waiting for a customer...");
             patienceBar.setMaximum(100);
@@ -404,10 +425,13 @@ public class RestaurantPanel extends JPanel {
         }
         Customer customer = order.getCustomer();
         hasActiveCustomer = true;
+        isVipCustomer = customer.isVip();
+        isVipCustomer = customer.isVip();
         patiencePct = customer.getPatiencePercentage();
 
         customerLabel.setText(customer.getName());
-
+        customerLabel.setForeground(isVipCustomer ? new Color(185, 115, 10) : new Color(155, 32, 32));
+        
         patienceBar.setMaximum(customer.getMaxPatience());
         patienceBar.setValue(customer.getCurrentPatience());
         patienceBar.setString("Patience: " + patiencePct + "%");

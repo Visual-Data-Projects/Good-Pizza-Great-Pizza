@@ -239,6 +239,11 @@ public class OvenPanel extends JPanel{
             if (p.hasSauce()) {
                 PizzaPanel.drawTomatoSauce(pg, 0, 0, p);// domates sosunu çiz
             }
+            
+            if (p.hasChocolateSauce()) {
+                PizzaPanel.drawChocolateSauce(pg, 0, 0, p);
+            }
+            
             if (p.hasCheese()) {
                 PizzaPanel.drawCheeseLayer(pg, 0, 0, p);// eriyen peynir katmanını çiz
             }

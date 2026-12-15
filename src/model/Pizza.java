@@ -60,6 +60,7 @@ public class Pizza {
     }
 
     private boolean hasSauce;
+    private boolean hasChocolateSauce;
     private boolean hasCheese;
     private final List<PlacedTopping> toppings;
     private double bakeTimeSeconds;
@@ -68,6 +69,7 @@ public class Pizza {
 
     public Pizza() { // pizza ilk oluşturulduğundaki default hali olduğu için parametre girmeden ilk hali constructorda belirledim 
         this.hasSauce = false;
+        this.hasChocolateSauce=false;
         this.hasCheese = false;
         this.toppings = new ArrayList<>();
         this.bakeTimeSeconds = 0.0;
@@ -78,6 +80,8 @@ public class Pizza {
     public void addIngredient(Ingredient ingredient, int x, int y) {
         if (ingredient == Ingredient.TOMATO_SAUCE) {
             hasSauce = true;
+            } else if (ingredient == Ingredient.CHOCOLATE_SAUCE) {
+            hasChocolateSauce = true;
         } else if (ingredient == Ingredient.CHEESE) {
             hasCheese = true;
         } else {
@@ -89,6 +93,10 @@ public class Pizza {
     public boolean removeLastIngredient() {
         if (!toppings.isEmpty()) {
             toppings.remove(toppings.size() - 1);
+            return true;
+        }
+        if (hasChocolateSauce) {
+            hasChocolateSauce = false;
             return true;
         }
         if (hasCheese) {
@@ -140,6 +148,9 @@ public class Pizza {
         if (ingredient == Ingredient.TOMATO_SAUCE) {
             return hasSauce ? 1 : 0; // doğruysa 1 yanlışsa 0
         }
+        if (ingredient == Ingredient.CHOCOLATE_SAUCE) {
+            return hasChocolateSauce ? 1 : 0;
+        }
         if (ingredient == Ingredient.CHEESE) {
             return hasCheese ? 1 : 0;
         }
@@ -171,6 +182,9 @@ public class Pizza {
         if (hasSauce) {
             ingredients.add(Ingredient.TOMATO_SAUCE);
         }
+        if (hasChocolateSauce) {
+            ingredients.add(Ingredient.CHOCOLATE_SAUCE);
+        }
 
         if (hasCheese) {
             ingredients.add(Ingredient.CHEESE);
@@ -183,7 +197,9 @@ public class Pizza {
         return Collections.unmodifiableSet(ingredients);
     }
 
-    
+    public boolean hasChocolateSauce() {
+        return hasChocolateSauce;
+    }
     
     public double getBakeTimeSeconds() {
         return bakeTimeSeconds;

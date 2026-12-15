@@ -62,7 +62,7 @@ public class GameFrame extends JFrame {
 
         resultPanel = new ResultPanel();
         resultPanel.getRestartButton().addActionListener((e) -> {
-            if(shiftFinished){
+            if (shiftFinished) {
                 startNewGame();
             } else {
                 cardLayout.show(rootContainer, GAME_CARD);
@@ -70,9 +70,9 @@ public class GameFrame extends JFrame {
                 advanceToNextCustomer();
             }
         });
-        
+
         JPanel resultWrapper = new JPanel(new GridBagLayout());
-        resultWrapper.setBackground(new Color(18, 48,38));
+        resultWrapper.setBackground(new Color(18, 48, 38));
         resultWrapper.add(resultPanel);
 
         rootContainer.add(menuPanel, MENU_CARD);
@@ -247,7 +247,7 @@ public class GameFrame extends JFrame {
                 patienceTimer.stop();
                 scoreManager.addWrongOrder();
                 updateHudScore(scoreManager.getScore());
-                
+
                 showRoundResult(currentOrder.getCustomer().getName() + "Left! (-20 pts)");
             }
         });
@@ -261,7 +261,7 @@ public class GameFrame extends JFrame {
             } else {
                 gameClockTimer.stop();
                 patienceTimer.stop();
-                if(currentOrder != null){
+                if (currentOrder != null) {
                     scoreManager.addWrongOrder();
                     updateHudScore(scoreManager.getScore());
                 }
@@ -316,29 +316,41 @@ public class GameFrame extends JFrame {
         String roundTitle;
         if (correct) {
             int remainingPatience = currentOrder.getCustomer().getCurrentPatience();
-            scoreManager.addCorrectOrder(remainingPatience);
+            boolean isVip = currentOrder.getCustomer().isVip();
+            scoreManager.addCorrectOrder(remainingPatience, isVip);
             updateHudScore(scoreManager.getScore());
+            String vipTag = isVip ? "\n★ SANTA VIP 2X BONUS APPLIED! ★" : "";
+            String msg = String.format(
+                    "Great job! Order matched! (+%d pts)%s\nBake Time: %.1f s (%s)\nCurrent Streak: %d",
+                    scoreManager.getLastPointsDelta(),
+                    vipTag,
+                    bakedPizza.getBakeTimeSeconds(),
+                    bakedPizza.getBakeStatus().getLabel(),
+                    scoreManager.getCurrentStreak()
+            );
+            JOptionPane.showMessageDialog(this, msg, "Order Completed", JOptionPane.INFORMATION_MESSAGE);
+
             roundTitle = "Great Job! Order Matched! (" + bakedPizza.getBakeStatus().getLabel() + ")";
         } else {
             scoreManager.addWrongOrder();
             updateHudScore(scoreManager.getScore());
             roundTitle = "Wrong Recipe or Bake! (" + bakedPizza.getBakeStatus().getLabel() + ")";
-        }    
+        }
         showRoundResult(roundTitle);
     }
-    
-    private void showRoundResult(String roundTitle){ //müşterilerden sonra ara sonu. ekranını ve tüm müşteriler
-        if(gameClockTimer != null){ //tamamlanınca sonucu gösterir
+
+    private void showRoundResult(String roundTitle) { //müşterilerden sonra ara sonu. ekranını ve tüm müşteriler
+        if (gameClockTimer != null) { //tamamlanınca sonucu gösterir
             gameClockTimer.stop();
         }
-        if(ovenPanel.getOven().hasPizza()){
+        if (ovenPanel.getOven().hasPizza()) {
             ovenPanel.getOven().removePizza();
             ovenPanel.repaint();
         }
         pizzaPanel.setPizza(new Pizza());
-        
+
         resultPanel.updateResultView(scoreManager);
-        if(customerCounter >= MAX_CUSTOMERS){
+        if (customerCounter >= MAX_CUSTOMERS) {
             shiftFinished = true;
             currentOrder = null;
             resultPanel.setRoundMode("New Year Shift Complete!", "Play Again");
@@ -348,18 +360,18 @@ public class GameFrame extends JFrame {
         }
         cardLayout.show(rootContainer, RESULT_CARD);
     }
-    
+
     private void finishGame() {
         patienceTimer.stop();
         if (gameClockTimer != null) {
             gameClockTimer.stop();
         }
-        if(ovenPanel.getOven().hasPizza()){
+        if (ovenPanel.getOven().hasPizza()) {
             ovenPanel.getOven().removePizza();
             ovenPanel.repaint();
         }
         pizzaPanel.setPizza(new Pizza());
-        
+
         shiftFinished = true;
         currentOrder = null;
         resultPanel.updateResultView(scoreManager);
@@ -368,9 +380,11 @@ public class GameFrame extends JFrame {
     }
 
     /**
-- Taslaktaki bütünleşik mutfak duvarı (fayans + yılbaşı ışıkları) ve tek parça ahşap tezgâh arka planı.
+     * - Taslaktaki bütünleşik mutfak duvarı (fayans + yılbaşı ışıkları) ve tek
+     * parça ahşap tezgâh arka planı.
      */
     private static class KitchenBackgroundPanel extends JPanel {
+
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);

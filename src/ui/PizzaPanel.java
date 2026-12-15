@@ -49,11 +49,11 @@ public class PizzaPanel extends JPanel {
         bottomContainer.setOpaque(false); // arka planı şeffaf yaptım ki alttaki ahşap tezgâh çizimi görünsün
         bottomContainer.setBorder(BorderFactory.createEmptyBorder(8, 12, 14, 12)); // kenarlardan biraz iç boşluk bıraktım
 
-        JPanel trayPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 6)); // malzemeleri yan yana ortalayarak dizen tepsi paneli
+        JPanel trayPanel = new JPanel(new GridLayout(2,5,5,5)); // malzemeleri yan yana ortalayarak dizen tepsi paneli
         trayPanel.setBackground(new Color(62, 39, 35, 230)); 
         trayPanel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(new Color(141, 110, 99), 2), // dış çerçeve çizgisi
-                BorderFactory.createEmptyBorder(4, 8, 4, 8) // iç dolgu boşluğu
+                BorderFactory.createEmptyBorder(6,8,6,8) // iç dolgu boşluğu
         ));
 
         for (Ingredient ing : Ingredient.values()) { 
@@ -96,13 +96,13 @@ public class PizzaPanel extends JPanel {
 
     private JButton createIngredientButton(Ingredient ing) {
         JButton btn = new JButton(ing.getDisplayName());
-        btn.setFont(new Font("SansSerif", Font.BOLD, 10)); 
+        btn.setFont(new Font("SansSerif", Font.BOLD, 11)); 
         btn.setMargin(new Insets(2, 2, 2, 2)); 
         btn.setForeground(Color.WHITE); 
         btn.setBackground(ing.getBaseColor().darker()); 
         btn.setFocusPainted(false); 
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR)); // üzerine gelince fare imleci el şeklinde olucak
-        btn.setPreferredSize(new Dimension(75, 42));
+        btn.setPreferredSize(new Dimension(112, 30));
         btn.addActionListener(e -> { 
             selectedIngredient = ing;
             updateSelectedButtonHighlight(); 
@@ -184,7 +184,7 @@ public class PizzaPanel extends JPanel {
         g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY); // yüksek çizim kalitesi ayarı
 
         pizzaCenterX = getWidth() / 2; 
-        pizzaCenterY = (getHeight() - 115) / 2; 
+        pizzaCenterY = (getHeight() - 135) / 2; 
 
         //drawWoodenCounter(g2); // 1. katman: ahşap tezgâh arka planı
         drawHeaderBanner(g2); // 2. katman: seçili malzeme bilgi kutusu
@@ -193,6 +193,9 @@ public class PizzaPanel extends JPanel {
 
         if (currentPizza.hasSauce()) { 
             drawTomatoSauce(g2, pizzaCenterX, pizzaCenterY, currentPizza);
+        }
+        if (currentPizza.hasChocolateSauce()) {
+            drawChocolateSauce(g2, pizzaCenterX, pizzaCenterY, currentPizza);
         }
         if (currentPizza.hasCheese()) { 
             drawCheeseLayer(g2, pizzaCenterX, pizzaCenterY, currentPizza);
@@ -325,6 +328,38 @@ public class PizzaPanel extends JPanel {
         g2.drawArc(cx - 95, cy - 95, 190, 190, 30, 110);
         g2.drawArc(cx - 60, cy - 60, 120, 120, 200, 120);
     }
+    
+    public static void drawChocolateSauce(Graphics2D g2, int cx, int cy, Pizza pizza) {
+        float bakeFactor = getBakeFactor(pizza);
+        Color rawChoc = new Color(82, 44, 24);
+        Color bakedChoc = new Color(62, 32, 16);
+        Color burntChoc = new Color(28, 16, 12);
+        Color chocColor = interpolateBakeColor(rawChoc, bakedChoc, burntChoc, bakeFactor);
+
+        Path2D wavySauce = new Path2D.Double();
+        int points = 48;
+        for (int i = 0; i <= points; i++) {
+            double angle = (Math.PI * 2 * i) / points;
+            double wave = Math.sin(angle * 8) * 3.5;
+            double r = SAUCE_RADIUS + wave;
+            double px = cx + Math.cos(angle) * r;
+            double py = cy + Math.sin(angle) * r;
+            if (i == 0) {
+                wavySauce.moveTo(px, py);
+            } else {
+                wavySauce.lineTo(px, py);
+            }
+        }
+        wavySauce.closePath();
+
+        g2.setColor(chocColor);
+        g2.fill(wavySauce);
+
+        g2.setColor(new Color(125, 75, 45, 95));
+        g2.setStroke(new BasicStroke(3.5f));
+        g2.drawArc(cx - 75, cy - 75, 150, 150, 30, 110);
+        g2.drawArc(cx - 45, cy - 45, 90, 90, 200, 120);
+    }
 
     public static void drawCheeseLayer(Graphics2D g2, int cx, int cy, Pizza pizza) {
         float bakeFactor = getBakeFactor(pizza);
@@ -377,6 +412,25 @@ public class PizzaPanel extends JPanel {
         tg.fillOval(-14, -12, 30, 30);
 
         switch (ing) {
+          
+            case CANDY_CANE: // kırmızı-beyaz çizgili yılbaşı baston şekeri
+                tg.setStroke(new BasicStroke(5.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                tg.setColor(new Color(255, 250, 250, a));
+                tg.drawLine(-4, 10, -4, -4);
+                tg.draw(new Arc2D.Double(-4, -12, 12, 14, 0, 180, Arc2D.OPEN));
+
+                // Kırmızı şeker şeritleri
+                tg.setStroke(new BasicStroke(2.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                tg.setColor(new Color(220, 35, 50, a));
+                tg.drawLine(-4, 7, -4, 4);
+                tg.drawLine(-4, 0, -4, -3);
+                tg.draw(new Arc2D.Double(-4, -12, 12, 14, 35, 55, Arc2D.OPEN));
+                tg.draw(new Arc2D.Double(-4, -12, 12, 14, 125, 45, Arc2D.OPEN));
+                break;
+               
+                
+               
+                
             case PEPPERONI: // kırmızı yuvarlak sucuk dilimi ve üzerindeki beyaz yağ benekleri
                 tg.setColor(new Color(178, 34, 34, a));
                 tg.fill(new Ellipse2D.Double(-16, -16, 32, 32));

@@ -18,11 +18,18 @@ public class ScoreManager {
     }
 
     public void addCorrectOrder(int remainingPatience) {
+        addCorrectOrder(remainingPatience, false);
+    }
+    public void addCorrectOrder(int remainingPatience, boolean isVip) {
         currentStreak++;
         
         int patienceBonus =Math.max(0,remainingPatience) / PATIENCE_BONUS_DIVISOR ;
         int streakBonus=(currentStreak >= 2) ? (currentStreak - 1) * STREAK_BONUS_PER_STEP : 0;
         int gained=BASE_CORRECT_SCORE + patienceBonus + streakBonus;
+        
+        if (isVip) {
+            gained *= 2; // Noel Baba siparişi 2 kat puan verir
+        }
         
         score += gained;
         correctCount++;

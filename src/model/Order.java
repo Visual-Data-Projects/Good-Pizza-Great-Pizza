@@ -37,9 +37,21 @@ public class Order {
             throw new IllegalArgumentException("Random cannot be null");
             
         }
-        Customer customer = new Customer("Customer #" + customerIndex, 40);
-        Set<Ingredient> wanted = EnumSet.of(Ingredient.TOMATO_SAUCE,
-                Ingredient.CHEESE);
+        boolean isSanta = random.nextInt(100) < 35;
+
+        if (isSanta) {
+            Customer santa = new Customer("★ Santa Claus (VIP) ★", 32, true);
+            Set<Ingredient> santaSpecial = EnumSet.of(
+                    Ingredient.CHOCOLATE_SAUCE,
+                    Ingredient.CORN,
+                    Ingredient.CANDY_CANE
+            );
+            return new Order(santa, "Santa's Sweet Candy Pizza", santaSpecial, Pizza.BakeStatus.IDEAL);
+        }
+        
+        Customer customer = new Customer("Customer #" + customerIndex, 40,false);
+        Set<Ingredient> wanted = EnumSet.of(Ingredient.TOMATO_SAUCE,Ingredient.CHEESE);
+             
         
         int recipeType = random.nextInt(5);
         String name;
@@ -107,6 +119,7 @@ public class Order {
     }
     
     public String getOrderSummary() {
+       
         StringBuilder sb = new StringBuilder();
         sb.append("Pizza: ").append(pizzaName).append("\n");
         sb.append("Bake Level: ")
