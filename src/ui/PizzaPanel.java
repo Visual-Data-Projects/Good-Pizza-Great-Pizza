@@ -407,9 +407,7 @@ public class PizzaPanel extends JPanel {
         tg.rotate(angle); //malzemeyi kendi rastgele açısı kadar döndürdük
 
         int a = (int) (alpha * 255); // saydamlık değerini 0-255 aralığına çevirdik (önizlemede yarı saydam olması için)
-
-        tg.setColor(new Color(30, 15, 5, (int) (alpha * 70))); // her malzemenin altına hafif gölge
-        tg.fillOval(-14, -12, 30, 30);
+        //gölgeleri sildim :( -yeter
 
         switch (ing) {
           
@@ -428,8 +426,17 @@ public class PizzaPanel extends JPanel {
                 tg.draw(new Arc2D.Double(-4, -12, 12, 14, 125, 45, Arc2D.OPEN));
                 break;
                
-                
-               
+            case MARSHMALLOW: // yumuşak silindirik yılbaşı marshmallowu
+                tg.setColor(new Color(255, 245, 248, a));
+                tg.fill(new RoundRectangle2D.Double(-11, -9, 22, 18, 9, 9));
+                tg.setColor(new Color(245, 190, 208, a));
+                tg.fill(new RoundRectangle2D.Double(-11, 1, 22, 8, 7, 7));
+                tg.setColor(new Color(210, 165, 180, a));
+                tg.setStroke(new BasicStroke(1.4f));
+                tg.draw(new RoundRectangle2D.Double(-11, -9, 22, 18, 9, 9));
+                tg.setColor(new Color(255, 255, 255, (int) (alpha * 220)));
+                tg.fillOval(-7, -6, 10, 4);
+                break;
                 
             case PEPPERONI: // kırmızı yuvarlak sucuk dilimi ve üzerindeki beyaz yağ benekleri
                 tg.setColor(new Color(178, 34, 34, a));
