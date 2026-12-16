@@ -20,7 +20,6 @@ import javax.swing.border.EmptyBorder;
 import model.Customer;
 import model.Order;
 
-
 public class RestaurantPanel extends JPanel {
     public interface BellRingListener {
         void onBellRung();
@@ -58,7 +57,6 @@ public class RestaurantPanel extends JPanel {
     private Timer bellResetTimer;
     
     //hafıza kartı modu
-    // Hafıza kartı modu alanları
     private Order activeOrder;
     private boolean orderHidden = false;
     private Timer memoryHideTimer;
