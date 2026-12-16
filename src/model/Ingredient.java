@@ -10,7 +10,8 @@ public enum Ingredient {
     OLIVE("Black Olive", new Color(38, 38, 42), false),
     GREEN_PEPPER("Green Pepper", new Color(56, 142, 60), false),
     CORN("Sweet Corn", new Color(255, 213, 79), false),
-    CANDY_CANE("Candy Cane", new Color(220, 45, 65), false);
+    CANDY_CANE("Candy Cane", new Color(220, 45, 65), false),
+    MARSHMALLOW("Marshmallow", new Color(242, 182, 198), false);
     
     private final String displayName;
     private final Color baseColor;

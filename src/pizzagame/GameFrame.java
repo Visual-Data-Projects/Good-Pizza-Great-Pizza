@@ -124,10 +124,10 @@ public class GameFrame extends JFrame {
         connectPanels();
 
         // Katman sırası: Arka plan -> Pizza/Fırın -> Müşteri Balonu -> Skor Tabelası
-        layeredPane.add(pizzaPanel, Integer.valueOf(100));
-        layeredPane.add(ovenPanel, Integer.valueOf(110));
-        layeredPane.add(restaurantPanel, Integer.valueOf(200));
-        layeredPane.add(topHudBoard, Integer.valueOf(210));
+        layeredPane.add(restaurantPanel, Integer.valueOf(100));
+        layeredPane.add(pizzaPanel, Integer.valueOf(150));
+        layeredPane.add(ovenPanel, Integer.valueOf(160));
+        layeredPane.add(topHudBoard, Integer.valueOf(210));  ////////////////////////////////////////
 
         wrapper.add(layeredPane, BorderLayout.CENTER);
         return wrapper;
@@ -327,18 +327,9 @@ public class GameFrame extends JFrame {
             boolean isVip = currentOrder.getCustomer().isVip();
             scoreManager.addCorrectOrder(remainingPatience, isVip);
             updateHudScore(scoreManager.getScore());
-            String vipTag = isVip ? "\n★ SANTA VIP 2X BONUS APPLIED! ★" : "";
-            String msg = String.format(
-                    "Great job! Order matched! (+%d pts)%s\nBake Time: %.1f s (%s)\nCurrent Streak: %d",
-                    scoreManager.getLastPointsDelta(),
-                    vipTag,
-                    bakedPizza.getBakeTimeSeconds(),
-                    bakedPizza.getBakeStatus().getLabel(),
-                    scoreManager.getCurrentStreak()
-            );
-            JOptionPane.showMessageDialog(this, msg, "Order Completed", JOptionPane.INFORMATION_MESSAGE);
-
-            roundTitle = "Great Job! Order Matched! (" + bakedPizza.getBakeStatus().getLabel() + ")";
+            String vipText = isVip ? "<br><span style='color:#D48806; font-size:13px;'>★ SANTA VIP 2X BONUS! ★</span>" : ""; ////////////////////////
+            
+            roundTitle = "<html><center>Great Job! Order Matched! (" + bakedPizza.getBakeStatus().getLabel() + ")" + vipText + "</center></html>"; /////////////////////////
         } else {
             scoreManager.addWrongOrder();
             updateHudScore(scoreManager.getScore());

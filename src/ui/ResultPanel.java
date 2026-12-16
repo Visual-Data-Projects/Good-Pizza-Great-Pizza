@@ -43,7 +43,7 @@ public class ResultPanel extends JPanel {
     public ResultPanel() {
         setLayout(new BorderLayout(16,16));
         setBackground(BG_COLOR);
-        setPreferredSize(new Dimension(540,360));
+        setPreferredSize(new Dimension(560 ,435)); //////////////////////////
         setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(BORDER_FESTIVE,3,true),new EmptyBorder(24, 34, 24, 34)));
         
          initComponents();
@@ -84,6 +84,7 @@ public class ResultPanel extends JPanel {
         restartButton.setForeground(Color.WHITE);
         restartButton.setFocusPainted(false);
         restartButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        restartButton.setPreferredSize(new Dimension(220, 44)); //////////////
         restartButton.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(BUTTON_BORDER, 2, true),
                 new EmptyBorder(10, 18, 10, 18)
@@ -116,7 +117,10 @@ public class ResultPanel extends JPanel {
 
         add(northPanel, BorderLayout.NORTH);
         add(statsPanel, BorderLayout.CENTER);
-        add(restartButton, BorderLayout.SOUTH);
+        JPanel southPanel = new JPanel(); ///////////////
+        southPanel.setOpaque(false);
+        southPanel.add(restartButton);
+        add(southPanel, BorderLayout.SOUTH);
     }
     
     @Override
@@ -308,7 +312,7 @@ public class ResultPanel extends JPanel {
     
     public void setRoundMode(String titleText, String buttonText){
         titleLabel.setText(titleText);
-        restartButton.setText(titleText);
+        restartButton.setText(buttonText);  ///////////////////////////////////////////
     }
 
     public JButton getRestartButton() {//butonun olay yönetimini GameManager'a bıraktım

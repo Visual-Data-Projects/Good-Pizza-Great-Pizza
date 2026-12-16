@@ -43,52 +43,96 @@ public class Order {
             Customer santa = new Customer("★ Santa Claus (VIP) ★", 32, true);
             Set<Ingredient> santaSpecial = EnumSet.of(
                     Ingredient.CHOCOLATE_SAUCE,
-                    Ingredient.CORN,
+                    Ingredient.MARSHMALLOW, //vip siparişe marshmallow ekledim -yeter
                     Ingredient.CANDY_CANE
             );
-            return new Order(santa, "Santa's Sweet Candy Pizza", santaSpecial, Pizza.BakeStatus.IDEAL);
+            return new Order(santa, "Santa's Sweet Candy Pizza", santaSpecial, pickRandomBakeStatus(random));
         }
         
         Customer customer = new Customer("Customer #" + customerIndex, 40,false);
-        Set<Ingredient> wanted = EnumSet.of(Ingredient.TOMATO_SAUCE,Ingredient.CHEESE);
-             
+        Set<Ingredient> wanted = EnumSet.noneOf(Ingredient.class); //sos ve peynir seçili gelmesin diye boş malzeme kümesi haline getirdim -yeter
+        //yeni siparşler ekliyorum -yeter     
         
-        int recipeType = random.nextInt(5);
+        int recipeType = random.nextInt(9);
         String name;
         
         switch (recipeType) {
             case 0:
                 name = "Pepperoni Classic";
+                wanted.add(Ingredient.TOMATO_SAUCE);
+                wanted.add(Ingredient.CHEESE);
                 wanted.add(Ingredient.PEPPERONI);
                 break;
             case 1:
                 name = "Mushroom & Olive";
+                wanted.add(Ingredient.TOMATO_SAUCE);
+                wanted.add(Ingredient.CHEESE);
                 wanted.add(Ingredient.MUSHROOM);
                 wanted.add(Ingredient.OLIVE);
                 break;
             case 2:
                 name = "Veggie Garden";
+                wanted.add(Ingredient.TOMATO_SAUCE);
+                wanted.add(Ingredient.CHEESE);
                 wanted.add(Ingredient.MUSHROOM);
                 wanted.add(Ingredient.GREEN_PEPPER);
                 wanted.add(Ingredient.CORN);
                 break;
             case 3:
                 name = "Supreme Feast";
+                wanted.add(Ingredient.TOMATO_SAUCE);
+                wanted.add(Ingredient.CHEESE);
                 wanted.add(Ingredient.PEPPERONI);
                 wanted.add(Ingredient.MUSHROOM);
                 wanted.add(Ingredient.OLIVE);
                 wanted.add(Ingredient.GREEN_PEPPER);
                 break;
+            case 4:
+                name = "No-Sauce Cheesy Pepperoni";
+                wanted.add(Ingredient.CHEESE);
+                wanted.add(Ingredient.PEPPERONI);
+                wanted.add(Ingredient.CORN);
+                break;
+            case 5:
+                name = "Cheeseless Marinara Veggie";
+                wanted.add(Ingredient.TOMATO_SAUCE);
+                wanted.add(Ingredient.MUSHROOM);
+                wanted.add(Ingredient.OLIVE);
+                wanted.add(Ingredient.GREEN_PEPPER);
+                break;
+            case 6:
+                name = "Cheesy Mushroom & Olive";
+                wanted.add(Ingredient.CHEESE);
+                wanted.add(Ingredient.MUSHROOM);
+                wanted.add(Ingredient.OLIVE);
+                break;
+            case 7:
+                name = "Nutella Pizza";
+                wanted.add(Ingredient.CHOCOLATE_SAUCE);
+                break;
             default:
                 name = "Holiday Special";
+                wanted.add(Ingredient.TOMATO_SAUCE);
+                wanted.add(Ingredient.CHEESE);
                 wanted.add(Ingredient.PEPPERONI);
                 wanted.add(Ingredient.CORN);
                 wanted.add(Ingredient.OLIVE);
                 break;
         }
         
-        return new Order(customer, name, wanted, Pizza.BakeStatus.IDEAL);
+        return new Order(customer, name, wanted, pickRandomBakeStatus(random));
     }
+    
+    private static Pizza.BakeStatus pickRandomBakeStatus(Random random) { //hepsi ideal istemesin diye random status -yeter
+    int roll = random.nextInt(100);
+    if (roll < 25) {
+        return Pizza.BakeStatus.UNDERCOOKED;
+    } else if (roll < 75) {
+        return Pizza.BakeStatus.IDEAL;
+    } else {
+        return Pizza.BakeStatus.BURNT;
+    }
+}
     
     public boolean isOrderCorrect(Pizza pizza) {
         if (pizza == null) {
