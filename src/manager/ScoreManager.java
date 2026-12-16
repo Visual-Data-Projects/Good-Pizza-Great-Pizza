@@ -54,6 +54,13 @@ public class ScoreManager {
         currentStreak=0;
         lastPointsDelta=0;
     }
+    private static final int PEEK_HINT_PENALTY = 5;
+
+    public void applyPeekPenalty() {//ipucu cezası
+        int previousScore = score;
+        score = Math.max(0, score - PEEK_HINT_PENALTY);
+        lastPointsDelta = score - previousScore;
+    }
 
     public int getScore() {
         return score;

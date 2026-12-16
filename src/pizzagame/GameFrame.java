@@ -107,7 +107,7 @@ public class GameFrame extends JFrame {
 
         // Sol müşteri + konuşma balonu alanı (konuşma balonu kesilmeyecek genişlikte)
         restaurantPanel.setOpaque(false);
-        restaurantPanel.setBounds(10, 25, 550, 305);
+        restaurantPanel.setBounds(10, 25, 600, 305);
 
         // Orta pizza hazırlama tezgahı ve alt malzeme tepsisi
         pizzaPanel.setOpaque(false);
@@ -233,6 +233,14 @@ public class GameFrame extends JFrame {
         });
 
         ovenPanel.setServePizzaListener(this::evaluateAndServePizza);
+        
+        restaurantPanel.setBellRingListener(() -> {
+            if (currentOrder != null && restaurantPanel.isOrderHidden()) {
+                scoreManager.applyPeekPenalty();
+                updateHudScore(scoreManager.getScore());
+                restaurantPanel.peekOrderTemporarily();
+            }
+        });
     }
 
     private void initPatienceTimer() { //müşteri sabrını (1.8 sn azalan) ve vardiya süresini(2 dk-1 sn azalan) yönetir
@@ -412,18 +420,17 @@ public class GameFrame extends JFrame {
             // 2. Sol Üstte Yılbaşı Süs Işıkları (Taslaktaki gibi)
             g2.setColor(new Color(45, 95, 55));
             g2.setStroke(new BasicStroke(2.5f));
-            g2.drawLine(18, 14, 430, 14);
+            g2.drawLine(18, 14, w-18, 14);
             Color[] bulbColors = {
                 new Color(220, 53, 69),
                 new Color(255, 193, 7),
                 new Color(40, 167, 69),
                 new Color(23, 162, 184)
             };
-            for (int i = 0; i < 6; i++) {
-                int bx = 48 + i * 68;
-                g2.setColor(bulbColors[i % bulbColors.length]);
-                g2.fillOval(bx - 5, 14, 10, 13);
-            }
+           for (int bx = 48; bx < w - 30; bx += 68) {
+              g2.setColor(bulbColors[(bx / 68) % bulbColors.length]);
+              g2.fillOval(bx - 5, 14, 10, 13);
+}
 
             // 3. Alt Tek Parça Ahşap Tezgâh
             g2.setColor(new Color(110, 68, 36));
