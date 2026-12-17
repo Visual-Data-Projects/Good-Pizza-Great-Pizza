@@ -38,6 +38,8 @@ public class ResultPanel extends JPanel {
     private JLabel scoreLabel;
     private JLabel correctLabel;
     private JLabel wrongLabel;
+    private JTextArea reportArea;
+    private JScrollPane reportScrollPane;
     private JButton restartButton;
 
     public ResultPanel() {
@@ -78,6 +80,18 @@ public class ResultPanel extends JPanel {
         wrongLabel.setFont(statFont);
         wrongLabel.setForeground(TEXT_RED);
 
+        reportArea = new JTextArea(8, 36);
+        reportArea.setEditable(false);
+        reportArea.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        reportArea.setBackground(STATS_BG);
+        reportArea.setForeground(TEXT_DARK);
+        reportArea.setBorder(new EmptyBorder(8, 10, 8, 10));
+
+        reportScrollPane = new JScrollPane(reportArea);
+        reportScrollPane.setBorder(BorderFactory.createLineBorder(new Color(215, 175, 125), 2, true));
+        reportScrollPane.setPreferredSize(new Dimension(460, 170));
+        reportScrollPane.setVisible(false);
+
         restartButton = new JButton("Play Again");
         restartButton.setFont(new Font("SansSerif", Font.BOLD, 15));
         restartButton.setBackground(BUTTON_BG);
@@ -103,6 +117,13 @@ public class ResultPanel extends JPanel {
         statsPanel.add(correctLabel);
         statsPanel.add(wrongLabel);
 
+        JPanel centerContainer = new JPanel();
+        centerContainer.setLayout(new BoxLayout(centerContainer, BoxLayout.Y_AXIS));
+        centerContainer.setOpaque(false);
+        centerContainer.add(statsPanel);
+        centerContainer.add(Box.createVerticalStrut(10));
+        centerContainer.add(reportScrollPane);
+
         JPanel northPanel = new JPanel();
         northPanel.setLayout(new BoxLayout(northPanel, BoxLayout.Y_AXIS));
         northPanel.setOpaque(false);
@@ -116,7 +137,7 @@ public class ResultPanel extends JPanel {
         northPanel.add(rankLabel);
 
         add(northPanel, BorderLayout.NORTH);
-        add(statsPanel, BorderLayout.CENTER);
+        add(centerContainer, BorderLayout.CENTER);
         JPanel southPanel = new JPanel(); ///////////////
         southPanel.setOpaque(false);
         southPanel.add(restartButton);
@@ -307,6 +328,24 @@ public class ResultPanel extends JPanel {
             earnedStars = 1;
             rankLabel.setText("★ Kitchen Trainee ★");
         }
+        repaint();
+    }
+
+    public void showFiveDayReport(ScoreManager scoreManager) {
+        if (scoreManager != null) {
+            reportArea.setText(scoreManager.getFiveDayReportText());
+            reportArea.setCaretPosition(0);
+        }
+        reportScrollPane.setVisible(true);
+        setPreferredSize(new Dimension(600, 610));
+        revalidate();
+        repaint();
+    }
+
+    public void hideFiveDayReport() {
+        reportScrollPane.setVisible(false);
+        setPreferredSize(new Dimension(560, 435));
+        revalidate();
         repaint();
     }
     

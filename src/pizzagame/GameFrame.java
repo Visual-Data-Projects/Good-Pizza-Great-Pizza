@@ -11,6 +11,10 @@ import ui.OvenPanel;
 import ui.PizzaPanel;
 import ui.RestaurantPanel;
 import ui.ResultPanel;
+import java.util.ArrayList;
+import java.util.List;
+import model.Ingredient;
+import ui.CatPanel;
 
 public class GameFrame extends JFrame {
 
@@ -27,6 +31,7 @@ public class GameFrame extends JFrame {
     private RestaurantPanel restaurantPanel;
     private PizzaPanel pizzaPanel;
     private OvenPanel ovenPanel;
+    private CatPanel catPanel;
     private ResultPanel resultPanel;
 
     // Sağ üst HUD tabelası (SCORE | TIME LEFT)
@@ -39,6 +44,7 @@ public class GameFrame extends JFrame {
     private Order currentOrder;
     private Random random;
     private Timer patienceTimer;
+    private Timer changeMindTimer;
     private int customerCounter;
     private boolean shiftFinished;
 
@@ -105,6 +111,9 @@ public class GameFrame extends JFrame {
         pizzaPanel = new PizzaPanel();
         ovenPanel = new OvenPanel();
 
+        catPanel = new CatPanel();
+        catPanel.setBounds(25, 495, 180, 150);
+
         // Sol müşteri + konuşma balonu alanı (konuşma balonu kesilmeyecek genişlikte)
         restaurantPanel.setOpaque(false);
         restaurantPanel.setBounds(10, 25, 600, 305);
@@ -127,7 +136,9 @@ public class GameFrame extends JFrame {
         layeredPane.add(restaurantPanel, Integer.valueOf(100));
         layeredPane.add(pizzaPanel, Integer.valueOf(150));
         layeredPane.add(ovenPanel, Integer.valueOf(160));
-        layeredPane.add(topHudBoard, Integer.valueOf(210));  ////////////////////////////////////////
+        layeredPane.add(topHudBoard, Integer.valueOf(210));
+        ////////////////////////////////////////
+        layeredPane.add(catPanel, Integer.valueOf(170));
 
         wrapper.add(layeredPane, BorderLayout.CENTER);
         return wrapper;
@@ -233,15 +244,40 @@ public class GameFrame extends JFrame {
         });
 
         ovenPanel.setServePizzaListener(this::evaluateAndServePizza);
-        
-        
-        //ZİL OLAYLARI:
+
         restaurantPanel.setBellRingListener(() -> {
             if (currentOrder != null && restaurantPanel.isOrderHidden()) {
                 scoreManager.applyPeekPenalty();
                 updateHudScore(scoreManager.getScore());
                 restaurantPanel.peekOrderTemporarily();
             }
+        });
+
+        catPanel.setCatClickListener(() -> {
+            Pizza current = pizzaPanel.getPizza();
+            if (current == null) {
+                return;
+            }
+            if (current.getToppings().isEmpty() && !current.hasSauce() && !current.hasChocolateSauce()) {
+                return;
+            }
+            current.clear();
+            pizzaPanel.repaint();
+            catPanel.feed();
+            scoreManager.addFedToCat();
+        });
+
+        pizzaPanel.setFeedCatListener(current -> {
+            if (current == null) {
+                return;
+            }
+            if (current.getToppings().isEmpty() && !current.hasSauce() && !current.hasChocolateSauce()) {
+                return;
+            }
+            current.clear();
+            pizzaPanel.repaint();
+            catPanel.feed();
+            scoreManager.addFedToCat();
         });
     }
 
@@ -255,12 +291,61 @@ public class GameFrame extends JFrame {
 
             if (currentOrder.getCustomer().isPatienceExpired()) {
                 patienceTimer.stop();
+                if (changeMindTimer != null) {
+                    changeMindTimer.stop();
+                }
                 scoreManager.addWrongOrder();
                 updateHudScore(scoreManager.getScore());
 
                 showRoundResult(currentOrder.getCustomer().getName() + "Left! (-20 pts)");
             }
         });
+    }
+
+    private void scheduleChangeOfMind(Order order) {
+        if (changeMindTimer != null) {
+            changeMindTimer.stop();
+        }
+
+        if (random.nextDouble() > 0.45) {
+            return;
+        }
+
+        int delayMs = 5000 + random.nextInt(3000);
+        changeMindTimer = new Timer(delayMs, e -> {
+            if (currentOrder == null || currentOrder != order || order.hasChangedMind()) {
+                return;
+            }
+
+            List<Ingredient> toppings = new ArrayList<>();
+            for (Ingredient ing : order.getRequiredIngredients()) {
+                if (!ing.isBaseLayer()) {
+                    toppings.add(ing);
+                }
+            }
+            if (toppings.isEmpty()) {
+                return;
+            }
+
+            Ingredient oldIng = toppings.get(random.nextInt(toppings.size()));
+
+            List<Ingredient> candidates = new ArrayList<>();
+            for (Ingredient ing : Ingredient.values()) {
+                if (!ing.isBaseLayer() && ing != oldIng && !order.getRequiredIngredients().contains(ing)) {
+                    candidates.add(ing);
+                }
+            }
+            if (candidates.isEmpty()) {
+                return;
+            }
+
+            Ingredient newIng = candidates.get(random.nextInt(candidates.size()));
+            if (order.replaceIngredient(oldIng, newIng)) {
+                restaurantPanel.updateOrderView(order);
+            }
+        });
+        changeMindTimer.setRepeats(false);
+        changeMindTimer.start();
     }
 
     private void initGameClockTimer() {
@@ -314,6 +399,7 @@ public class GameFrame extends JFrame {
         currentOrder = Order.createRandomOrder(random, customerCounter);
         restaurantPanel.updateOrderView(currentOrder);
         patienceTimer.start();
+        scheduleChangeOfMind(currentOrder);
     }
 
     private void evaluateAndServePizza(Pizza bakedPizza) { //servis edilen pizzayı siparişler kıyaslar
@@ -321,6 +407,9 @@ public class GameFrame extends JFrame {
             return;
         }
         patienceTimer.stop();
+        if (changeMindTimer != null) {
+            changeMindTimer.stop();
+        }
 
         boolean correct = currentOrder.isOrderCorrect(bakedPizza);
         String roundTitle;
@@ -329,20 +418,28 @@ public class GameFrame extends JFrame {
             boolean isVip = currentOrder.getCustomer().isVip();
             scoreManager.addCorrectOrder(remainingPatience, isVip);
             updateHudScore(scoreManager.getScore());
-            String vipText = isVip ? "<br><span style='color:#D48806; font-size:13px;'>★ SANTA VIP 2X BONUS! ★</span>" : ""; ////////////////////////
+            String vipText = isVip ? "<br><span style='color:#D48806; font-size:13px;'>★ SANTA VIP 2X BONUS! ★</span>" : "";
+            ////////////////////////
             
-            roundTitle = "<html><center>Great Job! Order Matched! (" + bakedPizza.getBakeStatus().getLabel() + ")" + vipText + "</center></html>"; /////////////////////////
+            roundTitle = "<html><center>Great Job! Order Matched! (" + bakedPizza.getBakeStatus().getLabel() + ")" + vipText + "</center></html>";
+          
+            /////////////////////////
         } else {
             scoreManager.addWrongOrder();
             updateHudScore(scoreManager.getScore());
             roundTitle = "Wrong Recipe or Bake! (" + bakedPizza.getBakeStatus().getLabel() + ")";
         }
+        scoreManager.recordOrder(currentOrder.getPizzaName(), correct);
+
         showRoundResult(roundTitle);
     }
 
-    private void showRoundResult(String roundTitle) { //müşterilerden sonra ara sonu. ekranını ve tüm müşteriler
-        if (gameClockTimer != null) { //tamamlanınca sonucu gösterir
+    private void showRoundResult(String roundTitle) {
+        if (gameClockTimer != null) {
             gameClockTimer.stop();
+        }
+        if (changeMindTimer != null) {
+            changeMindTimer.stop();
         }
         if (ovenPanel.getOven().hasPizza()) {
             ovenPanel.getOven().removePizza();
@@ -352,18 +449,34 @@ public class GameFrame extends JFrame {
 
         resultPanel.updateResultView(scoreManager);
         if (customerCounter >= MAX_CUSTOMERS) {
-            shiftFinished = true;
-            currentOrder = null;
-            resultPanel.setRoundMode("New Year Shift Complete!", "Play Again");
+            if (!scoreManager.isAllDaysCompleted()) {
+                shiftFinished = false;
+                currentOrder = null;
+                scoreManager.advanceDay();
+                customerCounter = 0;
+                remainingGameSeconds = GAME_DURATION_SECONDS;
+                updateHudClockText();
+                resultPanel.setRoundMode("Day " + (scoreManager.getCurrentDay() - 1) + " Complete!", "Start Day " + scoreManager.getCurrentDay());
+                resultPanel.hideFiveDayReport();
+            } else {
+                shiftFinished = true;
+                currentOrder = null;
+                resultPanel.setRoundMode("5-Day Shift Complete!", "Play Again");
+                resultPanel.showFiveDayReport(scoreManager);
+            }
         } else {
             shiftFinished = false;
             resultPanel.setRoundMode(roundTitle, "Next Customer");
+            resultPanel.hideFiveDayReport();
         }
         cardLayout.show(rootContainer, RESULT_CARD);
     }
 
     private void finishGame() {
         patienceTimer.stop();
+        if (changeMindTimer != null) {
+            changeMindTimer.stop();
+        }
         if (gameClockTimer != null) {
             gameClockTimer.stop();
         }
@@ -377,6 +490,7 @@ public class GameFrame extends JFrame {
         currentOrder = null;
         resultPanel.updateResultView(scoreManager);
         resultPanel.setRoundMode("New Year Shift Complete!", "Play Again");
+        resultPanel.showFiveDayReport(scoreManager);
         cardLayout.show(rootContainer, RESULT_CARD);
     }
 
@@ -413,17 +527,17 @@ public class GameFrame extends JFrame {
             // 2. Sol Üstte Yılbaşı Süs Işıkları (Taslaktaki gibi)
             g2.setColor(new Color(45, 95, 55));
             g2.setStroke(new BasicStroke(2.5f));
-            g2.drawLine(18, 14, w-18, 14);
+            g2.drawLine(18, 14, w - 18, 14);
             Color[] bulbColors = {
                 new Color(220, 53, 69),
                 new Color(255, 193, 7),
                 new Color(40, 167, 69),
                 new Color(23, 162, 184)
             };
-           for (int bx = 48; bx < w - 30; bx += 68) {
-              g2.setColor(bulbColors[(bx / 68) % bulbColors.length]);
-              g2.fillOval(bx - 5, 14, 10, 13);
-}
+            for (int bx = 48; bx < w - 30; bx += 68) {
+                g2.setColor(bulbColors[(bx / 68) % bulbColors.length]);
+                g2.fillOval(bx - 5, 14, 10, 13);
+            }
 
             // 3. Alt Tek Parça Ahşap Tezgâh
             g2.setColor(new Color(110, 68, 36));

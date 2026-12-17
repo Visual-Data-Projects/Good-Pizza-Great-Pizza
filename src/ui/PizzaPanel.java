@@ -15,6 +15,10 @@ public class PizzaPanel extends JPanel {
     public interface SendToOvenListener { // pizzayı fırına gönder butonuna basıldığında diğer panellere haber vermek için arayüz
         void onSendToOven(Pizza pizza);
     }
+    
+    public interface FeedCatListener {
+        void onFeedCat(Pizza pizza);
+    }
 
     private static final int PIZZA_RADIUS = 115;
     private static final int SAUCE_RADIUS = 98; 
@@ -29,6 +33,7 @@ public class PizzaPanel extends JPanel {
 
     private final Map<Ingredient, JButton> ingredientButtons; // her malzeme enumuna karşılık gelen butonu tutan tablo (seçili olanı çerçevelemek için)
     private SendToOvenListener sendToOvenListener;
+    private FeedCatListener feedCatListener;
 
     public PizzaPanel() { 
         this.currentPizza = new Pizza(); 
@@ -72,10 +77,14 @@ public class PizzaPanel extends JPanel {
             }
         });
 
-        JButton clearBtn = createActionButton("Trash Pizza", new Color(198, 40, 40));
-        clearBtn.addActionListener(e -> { 
-            currentPizza.clear();
-            repaint();
+        JButton clearBtn = createActionButton("Feed Cat", new Color(198, 40, 40));
+        clearBtn.addActionListener(e -> {
+            if (feedCatListener != null) {
+                feedCatListener.onFeedCat(currentPizza);
+            } else {
+                currentPizza.clear();
+                repaint();
+            }
         });
 
         JButton ovenBtn = createActionButton("Send to Oven ->", new Color(46, 125, 50));
@@ -541,6 +550,10 @@ public class PizzaPanel extends JPanel {
 
     public void setSendToOvenListener(SendToOvenListener listener) { // fırına gönderme dinleyicisini bağlamak için setter
         this.sendToOvenListener = listener;
+    }
+    
+    public void setFeedCatListener(FeedCatListener listener) {
+        this.feedCatListener = listener;
     }
 }
 
