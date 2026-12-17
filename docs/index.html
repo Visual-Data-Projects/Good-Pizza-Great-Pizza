@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pizza Panic</title>
+  <script src="https://cjrtnc.leaningtech.com/3.0/cj3loader.js"></script>
+  <style>
+    body {
+      margin: 0;
+      background-color: #1e1e1e;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: #ffffff;
+      font-family: sans-serif;
+    }
+    #status {
+      margin-bottom: 12px;
+      font-size: 14px;
+      color: #cccccc;
+    }
+  </style>
+</head>
+<body>
+  <div id="status">Oyun yükleniyor, lütfen 5-15 saniye bekleyin...</div>
+  <script>
+    (async function () {
+      await cheerpjInit();
+      cheerpjCreateDisplay(1340, 720);
+      document.getElementById("status").style.display = "none";
+      await cheerpjRunJar("/app/PizzaPanic.jar");
+    })();
+  </script>
+</body>
+</html>
