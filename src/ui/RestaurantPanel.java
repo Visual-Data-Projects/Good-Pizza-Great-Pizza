@@ -19,9 +19,15 @@ import javax.swing.Timer;
 import javax.swing.border.EmptyBorder;
 import model.Customer;
 import model.Order;
+import javax.sound.sampled.AudioInputStream;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.Clip;
+import java.net.URL;
 
 public class RestaurantPanel extends JPanel {
+
     public interface BellRingListener {
+
         void onBellRung();
     }
 
@@ -44,7 +50,7 @@ public class RestaurantPanel extends JPanel {
     private JLabel scoreLabel;
     private JProgressBar patienceBar;
     private JTextArea orderTextArea;
-    
+
     private boolean hasActiveCustomer = false;
     private boolean isVipCustomer = false;
     private int patiencePct = 0;
@@ -55,7 +61,7 @@ public class RestaurantPanel extends JPanel {
     private int bellRadius = 24;
     private boolean bellRinging = false;
     private Timer bellResetTimer;
-    
+
     //hafıza kartı modu
     private Order activeOrder;
     private boolean orderHidden = false;
@@ -78,7 +84,6 @@ public class RestaurantPanel extends JPanel {
         customerLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
         customerLabel.setForeground(new Color(155, 32, 32));
 
-
         patienceBar = new JProgressBar(0, 100);
         patienceBar.setValue(100);
         patienceBar.setStringPainted(true);
@@ -100,7 +105,7 @@ public class RestaurantPanel extends JPanel {
         customerLabel.setBounds(24, 14, 240, 24);
         patienceBar.setBounds(24, 206, 160, 24);
 
-        orderTextArea.setBounds(218, 82, 255,205);
+        orderTextArea.setBounds(218, 82, 255, 205);
 
         add(customerLabel);
         add(patienceBar);
@@ -141,8 +146,28 @@ public class RestaurantPanel extends JPanel {
         });
     }
 
+    private void playSound(String file) {
+        try {
+            URL soundUrl = getClass().getResource("/sounds/" + file);
+
+            if (soundUrl != null) {
+                AudioInputStream audioIn = AudioSystem.getAudioInputStream(soundUrl);
+                Clip clip = AudioSystem.getClip();
+                clip.open(audioIn);
+                clip.start();
+            } else {
+
+                Toolkit.getDefaultToolkit().beep();
+            }
+        } catch (Exception e) {
+
+            e.printStackTrace();
+            Toolkit.getDefaultToolkit().beep();
+        }
+    }
+
     public void ringBell() {
-        Toolkit.getDefaultToolkit().beep();
+        playSound("bell.wav");
         bellRinging = true;
         if (bellResetTimer.isRunning()) {
             bellResetTimer.restart();
@@ -150,19 +175,19 @@ public class RestaurantPanel extends JPanel {
             bellResetTimer.start();
         }
         repaint();
-        
-                if (bellRingListener != null) {
+
+        if (bellRingListener != null) {
             bellRingListener.onBellRung();
         }
-            }
-    
-       private void initMemoryTimer() {
+    }
+
+    private void initMemoryTimer() {
         memoryHideTimer = new Timer(5000, e -> {
             if (activeOrder != null) {
                 orderHidden = true;
                 orderTextArea.setVisible(false);
                 repaint();
-                
+
             }
         });
         memoryHideTimer.setRepeats(false);
@@ -195,7 +220,7 @@ public class RestaurantPanel extends JPanel {
         drawCustomerCharacter(g2, 104, 126);
         drawSpeechBubble(g2, 204, 48, 275, 248);
         drawCounterBell(g2, bellCenterX, bellCenterY);
-        drawWallPainting(g2, 500,48,100,100);
+        drawWallPainting(g2, 500, 48, 100, 100);
         g2.dispose();
     }
 
@@ -394,18 +419,18 @@ public class RestaurantPanel extends JPanel {
                 3
         );
         g2.fill(pointer);
-        
+
         g2.setColor(isVipCustomer ? new Color(225, 165, 25) : CARD_BORDER);
         g2.setStroke(new BasicStroke(isVipCustomer ? 3f : 2f));
         g2.drawRoundRect(x, y, w, h, 16, 16);
         g2.drawPolygon(pointer);
-        
+
         g2.setColor(isVipCustomer ? new Color(175, 110, 10) : new Color(185, 38, 42));
         g2.setFont(new Font("SansSerif", Font.BOLD, 13));
         String header = !hasActiveCustomer ? "NO ACTIVE ORDER"
                 : (isVipCustomer ? "★ VIP SANTA ORDER (2X PTS) ★" : "CUSTOMER ORDER");
         g2.drawString(header, x + 14, y + 24);
-        
+
         if (hasActiveCustomer && orderHidden) {
             g2.setColor(new Color(245, 236, 222));
             g2.fillRoundRect(x + 16, y + 42, w - 32, h - 60, 14, 14);
@@ -421,10 +446,9 @@ public class RestaurantPanel extends JPanel {
             g2.setColor(ACCENT_RED);
             g2.setFont(new Font("SansSerif", Font.BOLD, 12));
             g2.drawString("Hint Cost: -5 pts", x + 84, y + 156);
-           
+
         }
     }
-    
 
     private void drawCounterBell(Graphics2D g2, int cx, int cy) {
         int shakeOffset = bellRinging ? 2 : 0;
@@ -469,17 +493,17 @@ public class RestaurantPanel extends JPanel {
             activeOrder = null;
             hasActiveCustomer = false;
             isVipCustomer = false;
-            
+
             orderHidden = false;
             if (memoryHideTimer != null) {
                 memoryHideTimer.stop();
             }
             orderTextArea.setVisible(true);
-            
+
             patiencePct = 0;
             customerLabel.setText("Waiting for a customer...");
             customerLabel.setForeground(new Color(155, 32, 32));
-            
+
             patienceBar.setMaximum(100);
             patienceBar.setValue(0);
             patienceBar.setString("0%");
@@ -488,27 +512,36 @@ public class RestaurantPanel extends JPanel {
             repaint();
             return;
         }
-        
+
         if (this.activeOrder != order) {
             this.activeOrder = order;
             this.orderHidden = false;
             orderTextArea.setVisible(true);
+
+            if (order.getCustomer().isVip()) {
+                playSound("santa_ho.wav");
+            } else {
+                playSound("customer_talk.wav");
+            }
+
+            
+
             if (memoryHideTimer != null) {
-            memoryHideTimer.setInitialDelay(5000);
-            memoryHideTimer.restart();
-        }
+                memoryHideTimer.setInitialDelay(5000);
+                memoryHideTimer.restart();
+            }
         }
         Customer customer = order.getCustomer();
         hasActiveCustomer = true;
         isVipCustomer = customer.isVip();
-      
+
         hasActiveCustomer = true;
-        
+
         patiencePct = customer.getPatiencePercentage();
 
         customerLabel.setText(customer.getName());
         customerLabel.setForeground(isVipCustomer ? new Color(185, 115, 10) : new Color(155, 32, 32));
-        
+
         patienceBar.setMaximum(customer.getMaxPatience());
         patienceBar.setValue(customer.getCurrentPatience());
         patienceBar.setString("Patience: " + patiencePct + "%");
@@ -528,6 +561,7 @@ public class RestaurantPanel extends JPanel {
     public void updateScore(int score) {
 //        scoreLabel.setText("Score:" + score);
     }
+
     public void setBellRingListener(BellRingListener listener) {
         this.bellRingListener = listener;
     }

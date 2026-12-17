@@ -234,6 +234,8 @@ public class GameFrame extends JFrame {
 
         ovenPanel.setServePizzaListener(this::evaluateAndServePizza);
         
+        
+        //ZİL OLAYLARI:
         restaurantPanel.setBellRingListener(() -> {
             if (currentOrder != null && restaurantPanel.isOrderHidden()) {
                 scoreManager.applyPeekPenalty();
