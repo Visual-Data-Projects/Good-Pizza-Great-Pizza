@@ -182,7 +182,7 @@ public class RestaurantPanel extends JPanel {
     }
 
     private void initMemoryTimer() {
-        memoryHideTimer = new Timer(5000, e -> {
+        memoryHideTimer = new Timer(10000, e -> {
             if (activeOrder != null) {
                 orderHidden = true;
                 orderTextArea.setVisible(false);
@@ -527,7 +527,7 @@ public class RestaurantPanel extends JPanel {
             
 
             if (memoryHideTimer != null) {
-                memoryHideTimer.setInitialDelay(5000);
+                memoryHideTimer.setInitialDelay(10000);
                 memoryHideTimer.restart();
             }
         }

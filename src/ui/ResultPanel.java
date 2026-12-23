@@ -15,7 +15,6 @@ import java.awt.RenderingHints;
 import java.awt.GridLayout;
 import javax.swing.BorderFactory;
 import javax.swing.SwingConstants;
-import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 import manager.ScoreManager;
 
