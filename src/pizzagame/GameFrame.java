@@ -37,6 +37,7 @@ public class GameFrame extends JFrame {
     // Sağ üst HUD tabelası (SCORE | TIME LEFT)
     private JLabel hudScoreValueLabel;
     private JLabel hudTimeValueLabel;
+    private JLabel hudDayLabel;
     private Timer gameClockTimer;
     private int remainingGameSeconds;
 
@@ -137,6 +138,12 @@ public class GameFrame extends JFrame {
         layeredPane.add(pizzaPanel, Integer.valueOf(150));
         layeredPane.add(ovenPanel, Integer.valueOf(160));
         layeredPane.add(topHudBoard, Integer.valueOf(210));
+        hudDayLabel = new JLabel("DAY 1 / " + ScoreManager.MAX_DAYS, SwingConstants.CENTER);
+        hudDayLabel.setBounds(1038, 138, 130, 26);
+        hudDayLabel.setOpaque(true);
+        hudDayLabel.setBackground(new Color(42, 27, 20));
+        hudDayLabel.setForeground(Color.WHITE);
+        layeredPane.add(hudDayLabel, Integer.valueOf(210));
         ////////////////////////////////////////
         layeredPane.add(catPanel, Integer.valueOf(170));
 
@@ -307,11 +314,11 @@ public class GameFrame extends JFrame {
             changeMindTimer.stop();
         }
 
-        if (random.nextDouble() > 0.45) {
+        if (random.nextDouble() > 0.20) { //yüzde 20 olasılıkla değişir
             return;
         }
 
-        int delayMs = 5000 + random.nextInt(3000);
+        int delayMs = 2500 + random.nextInt(1500); //2.5 - 4 sn arasında değişebilir
         changeMindTimer = new Timer(delayMs, e -> {
             if (currentOrder == null || currentOrder != order || order.hasChangedMind()) {
                 return;
@@ -396,6 +403,7 @@ public class GameFrame extends JFrame {
             return;
         }
         customerCounter++;
+        hudDayLabel.setText("DAY " + scoreManager.getCurrentDay() + " / " + ScoreManager.MAX_DAYS);
         currentOrder = Order.createRandomOrder(random, customerCounter);
         restaurantPanel.updateOrderView(currentOrder);
         patienceTimer.start();
@@ -422,6 +430,7 @@ public class GameFrame extends JFrame {
             ////////////////////////
             
             roundTitle = "<html><center>Great Job! Order Matched! (" + bakedPizza.getBakeStatus().getLabel() + ")" + vipText + "</center></html>";
+
           
             /////////////////////////
         } else {

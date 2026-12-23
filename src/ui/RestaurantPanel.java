@@ -50,6 +50,8 @@ public class RestaurantPanel extends JPanel {
     private JLabel scoreLabel;
     private JProgressBar patienceBar;
     private JTextArea orderTextArea;
+    private JTextArea noteArea;
+    private boolean noteShown;
 
     private boolean hasActiveCustomer = false;
     private boolean isVipCustomer = false;
@@ -110,6 +112,14 @@ public class RestaurantPanel extends JPanel {
         add(customerLabel);
         add(patienceBar);
         add(orderTextArea);
+        noteArea = new JTextArea();
+        noteArea.setEditable(false);
+        noteArea.setFocusable(false);
+        noteArea.setOpaque(false);
+        noteArea.setForeground(Color.RED);
+        noteArea.setFont(new Font("SansSerif", Font.BOLD, 13));
+        noteArea.setBounds(224, 270, 250, 50);
+        add(noteArea);
 
     }
 
@@ -186,6 +196,7 @@ public class RestaurantPanel extends JPanel {
             if (activeOrder != null) {
                 orderHidden = true;
                 orderTextArea.setVisible(false);
+                noteArea.setVisible(false);
                 repaint();
 
             }
@@ -203,6 +214,7 @@ public class RestaurantPanel extends JPanel {
         }
         orderHidden = false;
         orderTextArea.setVisible(true);
+        noteArea.setVisible(true);
         repaint();
 
         // Zile basıldığında 3 saniye gösterip tekrar gizle
@@ -509,12 +521,14 @@ public class RestaurantPanel extends JPanel {
             patienceBar.setString("0%");
             patienceBar.setForeground(ACCENT_RED);
             orderTextArea.setText("");
+            noteArea.setText("");
             repaint();
             return;
         }
 
         if (this.activeOrder != order) {
             this.activeOrder = order;
+            noteShown = false;
             this.orderHidden = false;
             orderTextArea.setVisible(true);
 
@@ -523,8 +537,6 @@ public class RestaurantPanel extends JPanel {
             } else {
                 playSound("customer_talk.wav");
             }
-
-            
 
             if (memoryHideTimer != null) {
                 memoryHideTimer.setInitialDelay(10000);
@@ -554,7 +566,17 @@ public class RestaurantPanel extends JPanel {
             patienceBar.setForeground(ACCENT_RED);
         }
 
-        orderTextArea.setText(order.getOrderSummary());
+        if (order.hasChangedMind() && !noteShown) {
+            noteShown = true;
+            orderHidden = false;
+            orderTextArea.setVisible(true);
+            memoryHideTimer.setInitialDelay(5000);
+            memoryHideTimer.restart();
+        }
+        String[] parts = order.getOrderSummary().split("NOTE: ");
+        orderTextArea.setText(parts[0]);
+        noteArea.setText(parts.length > 1 ? "NOTE: " + parts[1].trim() : "");
+        noteArea.setVisible(!orderHidden);
         repaint();
     }
 
