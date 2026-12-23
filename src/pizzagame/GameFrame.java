@@ -314,11 +314,11 @@ public class GameFrame extends JFrame {
             changeMindTimer.stop();
         }
 
-        if (random.nextDouble() > 0.45) {
+        if (random.nextDouble() > 0.20) { //yüzde 20 olasılıkla değişir
             return;
         }
 
-        int delayMs = 5000 + random.nextInt(3000);
+        int delayMs = 2500 + random.nextInt(1500); //2.5 - 4 sn arasında değişebilir
         changeMindTimer = new Timer(delayMs, e -> {
             if (currentOrder == null || currentOrder != order || order.hasChangedMind()) {
                 return;
