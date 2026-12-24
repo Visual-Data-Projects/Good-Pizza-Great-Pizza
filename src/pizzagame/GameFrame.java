@@ -16,14 +16,16 @@ import java.util.List;
 import model.Ingredient;
 import ui.CatPanel;
 
+// Oyunun ana penceresi; ekran geçişlerini, zamanlayıcıları ve paneller arası iletişimi yönetir
 public class GameFrame extends JFrame {
 
     private static final String MENU_CARD = "MENU";
     private static final String GAME_CARD = "GAME";
     private static final String RESULT_CARD = "RESULT";
-    private static final int MAX_CUSTOMERS = 5;
+    private static final int MAX_CUSTOMERS = 3;
     private static final int GAME_DURATION_SECONDS = 120; // 02:00 geri sayım
 
+    // Ekranlar (Menü / Oyun / Sonuç) arasında geçiş yapmak için CardLayout
     private CardLayout cardLayout;
     private JPanel rootContainer;
 
@@ -62,11 +64,13 @@ public class GameFrame extends JFrame {
         cardLayout = new CardLayout();
         rootContainer = new JPanel(cardLayout);
 
+        // Menü ekranı ve Start butonu dinleyicisi
         menuPanel = new MenuPanel();
         menuPanel.setStartGameListener(this::startNewGame);
 
         JPanel gameScreen = createGameScreen();
 
+        // Sonuç ekranı butonu: vardiya bittiyse oyunu sıfırlar, bitmediyse sonraki müşteri/güne geçer
         resultPanel = new ResultPanel();
         resultPanel.getRestartButton().addActionListener((e) -> {
             if (shiftFinished) {
@@ -93,6 +97,7 @@ public class GameFrame extends JFrame {
         initPatienceTimer();
         initGameClockTimer();
 
+        // Uygulama açılışında ana menü ekranını göster
         cardLayout.show(rootContainer, MENU_CARD);
     }
 
@@ -151,7 +156,7 @@ public class GameFrame extends JFrame {
         return wrapper;
     }
 
-    private JPanel createTopScoreBoard() { //score tabelasının oluşumu
+    private JPanel createTopScoreBoard() { // score tabelasının oluşumu
         JPanel board = new JPanel(new GridLayout(1, 2)) {
             @Override
             protected void paintComponent(Graphics g) {
@@ -214,6 +219,7 @@ public class GameFrame extends JFrame {
         return board;
     }
 
+    // Sağ üstteki skor tabelasını günceller
     private void updateHudScore(int score) {
         restaurantPanel.updateScore(score);
         if (hudScoreValueLabel != null) {
@@ -221,6 +227,7 @@ public class GameFrame extends JFrame {
         }
     }
 
+    // Kalan süreyi MM:SS formatında yazar; son 20 saniyede kırmızıya döner
     private void updateHudClockText() {
         if (hudTimeValueLabel == null) {
             return;
@@ -235,7 +242,7 @@ public class GameFrame extends JFrame {
         }
     }
 
-    private void connectPanels() { //pizzapanelden çıkan pizzayı ovenpanele ordan da değerlendirme metotuna bağlar
+    private void connectPanels() { // pizzapanelden çıkan pizzayı ovenpanele ordan da değerlendirme metotuna bağlar
         pizzaPanel.setSendToOvenListener(preparedPizza -> {
             boolean loaded = ovenPanel.loadPizzaIntoOven(preparedPizza);
             if (loaded) {
@@ -250,8 +257,9 @@ public class GameFrame extends JFrame {
             }
         });
 
-        ovenPanel.setServePizzaListener(this::evaluateAndServePizza);
+        ovenPanel.setServePizzaListener(this::evaluateAndServePizza); //metot referansı
 
+        // Zil çalındığında sipariş gizliyse -5 puan ceza kesip geçici olarak tekrar gösterir
         restaurantPanel.setBellRingListener(() -> {
             if (currentOrder != null && restaurantPanel.isOrderHidden()) {
                 scoreManager.applyPeekPenalty();
@@ -260,6 +268,7 @@ public class GameFrame extends JFrame {
             }
         });
 
+        // Kediye tıklanınca tezgâhtaki pizzayı temizler, kediyi mutlu eder ve sayacı artırır
         catPanel.setCatClickListener(() -> {
             Pizza current = pizzaPanel.getPizza();
             if (current == null) {
@@ -274,6 +283,7 @@ public class GameFrame extends JFrame {
             scoreManager.addFedToCat();
         });
 
+        // "Feed Cat" butonuna basılınca aynı besleme işlemini yapar
         pizzaPanel.setFeedCatListener(current -> {
             if (current == null) {
                 return;
@@ -288,7 +298,7 @@ public class GameFrame extends JFrame {
         });
     }
 
-    private void initPatienceTimer() { //müşteri sabrını (1.8 sn azalan) ve vardiya süresini(2 dk-1 sn azalan) yönetir
+    private void initPatienceTimer() { // müşteri sabrını (1.8 sn azalan) ve vardiya süresini(2 dk-1 sn azalan) yönetir
         patienceTimer = new Timer(1800, e -> {
             if (currentOrder == null) {
                 return;
@@ -309,21 +319,23 @@ public class GameFrame extends JFrame {
         });
     }
 
+    // Müşterinin siparişi verdikten sonra fikrini değiştirme mekanizması
     private void scheduleChangeOfMind(Order order) {
         if (changeMindTimer != null) {
             changeMindTimer.stop();
         }
 
-        if (random.nextDouble() > 0.20) { //yüzde 20 olasılıkla değişir
+        if (random.nextDouble() > 0.20) { // yüzde 20 olasılıkla değişir
             return;
         }
 
-        int delayMs = 2500 + random.nextInt(1500); //2.5 - 4 sn arasında değişebilir
+        int delayMs = 2500 + random.nextInt(1500); // 2.5 - 4 sn arasında değişebilir
         changeMindTimer = new Timer(delayMs, e -> {
             if (currentOrder == null || currentOrder != order || order.hasChangedMind()) {
                 return;
             }
 
+            // Taban katmanı olmayan (üst malzeme) mevcut içerikleri topla
             List<Ingredient> toppings = new ArrayList<>();
             for (Ingredient ing : order.getRequiredIngredients()) {
                 if (!ing.isBaseLayer()) {
@@ -336,6 +348,7 @@ public class GameFrame extends JFrame {
 
             Ingredient oldIng = toppings.get(random.nextInt(toppings.size()));
 
+            // Siparişte olmayan başka bir üst malzeme seç
             List<Ingredient> candidates = new ArrayList<>();
             for (Ingredient ing : Ingredient.values()) {
                 if (!ing.isBaseLayer() && ing != oldIng && !order.getRequiredIngredients().contains(ing)) {
@@ -351,10 +364,11 @@ public class GameFrame extends JFrame {
                 restaurantPanel.updateOrderView(order);
             }
         });
-        changeMindTimer.setRepeats(false);
+        changeMindTimer.setRepeats(false); // Her müşteride yalnızca bir kez çalışır
         changeMindTimer.start();
     }
 
+    // 1 saniyede bir vardiya süresini azaltan zamanlayıcı
     private void initGameClockTimer() {
         gameClockTimer = new Timer(1000, e -> {
             if (remainingGameSeconds > 0) {
@@ -378,7 +392,7 @@ public class GameFrame extends JFrame {
         });
     }
 
-    public void startNewGame() { //oyunu yeniden başlatır 
+    public void startNewGame() { // oyunu yeniden başlatır 
         scoreManager.reset();
         customerCounter = 0;
         shiftFinished = false;
@@ -410,7 +424,7 @@ public class GameFrame extends JFrame {
         scheduleChangeOfMind(currentOrder);
     }
 
-    private void evaluateAndServePizza(Pizza bakedPizza) { //servis edilen pizzayı siparişler kıyaslar
+    private void evaluateAndServePizza(Pizza bakedPizza) { // servis edilen pizzayı siparişle kıyaslar
         if (currentOrder == null || bakedPizza == null) {
             return;
         }
@@ -443,6 +457,7 @@ public class GameFrame extends JFrame {
         showRoundResult(roundTitle);
     }
 
+    // Tur/gün/oyun sonu durumuna göre ResultPanel'i ayarlar ve gösterir
     private void showRoundResult(String roundTitle) {
         if (gameClockTimer != null) {
             gameClockTimer.stop();
@@ -481,6 +496,7 @@ public class GameFrame extends JFrame {
         cardLayout.show(rootContainer, RESULT_CARD);
     }
 
+    // Süre dolduğunda tüm zamanlayıcıları durdurup final raporunu gösterir
     private void finishGame() {
         patienceTimer.stop();
         if (changeMindTimer != null) {

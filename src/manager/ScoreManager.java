@@ -12,7 +12,7 @@ public class ScoreManager {
     private static final int STREAK_BONUS_PER_STEP = 15;
     private static final int PATIENCE_BONUS_DIVISOR = 4;
     private static final int PEEK_HINT_PENALTY = 5;
-    public static final int MAX_DAYS = 5;
+    public static final int MAX_DAYS = 3;
 
     private int score;
     private int correctCount;
@@ -113,7 +113,7 @@ public class ScoreManager {
 
     public String getFiveDayReportText() {
         StringBuilder sb = new StringBuilder();
-        sb.append("=== 5-DAY SHIFT SUMMARY ===\n");
+        sb.append("=== 3-DAY SHIFT SUMMARY ===\n");
         sb.append("Total Score: ").append(score).append(" pts\n");
         sb.append("Correct Orders: ").append(correctCount).append("\n");
         sb.append("Wrong / Missed Orders: ").append(wrongCount).append("\n");

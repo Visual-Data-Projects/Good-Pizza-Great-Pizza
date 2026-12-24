@@ -19,6 +19,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 import manager.ScoreManager;
 
+// Tur, gün ve 5 günlük vardiya sonu istatistiklerini/raporunu gösteren sonuç ekranı
 public class ResultPanel extends JPanel {
     
     private static final Color BG_COLOR = new Color(248, 242, 232);
@@ -31,14 +32,13 @@ public class ResultPanel extends JPanel {
     private static final Color BUTTON_BG = new Color(38, 122, 74);
     private static final Color BUTTON_BORDER = new Color(235, 190, 75);
     
-   
     private JLabel titleLabel;
     private JLabel rankLabel;
-    private int earnedStars = 1;
+    private int earnedStars = 1; // Puana göre madalya üzerindeki yıldız sayısı (1-3)
     private JLabel scoreLabel;
     private JLabel correctLabel;
     private JLabel wrongLabel;
-    private JTextArea reportArea;
+    private JTextArea reportArea; // 5 günlük detaylı özet metni
     private JScrollPane reportScrollPane;
     private JButton restartButton;
 
@@ -51,6 +51,8 @@ public class ResultPanel extends JPanel {
          initComponents();
          layoutComponents();
     }
+
+    // Etiketleri, istatistik alanını, rapor kutusunu ve devam/yeniden başlat butonunu oluşturur
     private void initComponents() {
         titleLabel = new JLabel("New Year Shift Complete!", SwingConstants.CENTER);
         titleLabel.setForeground(TEXT_CRIMSON);
@@ -87,6 +89,7 @@ public class ResultPanel extends JPanel {
         reportArea.setForeground(TEXT_DARK);
         reportArea.setBorder(new EmptyBorder(8, 10, 8, 10));
 
+        // 5 günlük rapor uzayabileceği için kaydırma çubuğu (JScrollPane) içinde tutulur
         reportScrollPane = new JScrollPane(reportArea);
         reportScrollPane.setBorder(BorderFactory.createLineBorder(new Color(215, 175, 125), 2, true));
         reportScrollPane.setPreferredSize(new Dimension(460, 170));
@@ -105,6 +108,7 @@ public class ResultPanel extends JPanel {
         ));
     }
 
+    // Oluşturulan bileşenleri üst, orta ve alt bölgelere yerleştirir
     private void layoutComponents() {
         JPanel statsPanel = new JPanel(new GridLayout(3, 1, 10, 10));
         statsPanel.setBackground(STATS_BG);
@@ -144,6 +148,7 @@ public class ResultPanel extends JPanel {
         add(southPanel, BorderLayout.SOUTH);
     }
     
+    // Yılbaşı süs ışıklarını, kar tanelerini, madalyayı, kardan adamı ve hediye kutularını çizer
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -302,6 +307,7 @@ public class ResultPanel extends JPanel {
         g2.fillPolygon(xPts, yPts, 10);
     }
     
+    // Skor, doğru/yanlış sayıları ve rütbeyi (yıldız sayısını) günceller
     public void updateResultView(ScoreManager scoreManager) {
         if (scoreManager == null) {
             scoreLabel.setText("Total Score: 0");
@@ -331,6 +337,7 @@ public class ResultPanel extends JPanel {
         repaint();
     }
 
+    // 5 günlük raporu doldurup paneli büyüterek görünür yapar
     public void showFiveDayReport(ScoreManager scoreManager) {
         if (scoreManager != null) {
             reportArea.setText(scoreManager.getFiveDayReportText());
@@ -342,6 +349,7 @@ public class ResultPanel extends JPanel {
         repaint();
     }
 
+    // Rapor alanını gizleyip paneli normal tur sonu boyutuna döndürür
     public void hideFiveDayReport() {
         reportScrollPane.setVisible(false);
         setPreferredSize(new Dimension(560, 435));
@@ -349,18 +357,17 @@ public class ResultPanel extends JPanel {
         repaint();
     }
     
+    // Üst başlığı ve alt buton yazısını moda göre değiştirir (Next Customer / Start Day / Play Again)
     public void setRoundMode(String titleText, String buttonText){
         titleLabel.setText(titleText);
         restartButton.setText(buttonText);  ///////////////////////////////////////////
     }
 
-    public JButton getRestartButton() {//butonun olay yönetimini GameManager'a bıraktım
+    public JButton getRestartButton() { // butonun olay yönetimini GameManager'a bıraktım
         return restartButton;
-    
-  
     }
 
-    }
+}
 
 /*
 1.hafta:
