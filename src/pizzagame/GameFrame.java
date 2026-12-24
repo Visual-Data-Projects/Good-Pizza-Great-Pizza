@@ -48,6 +48,8 @@ public class GameFrame extends JFrame {
     private Timer changeMindTimer;
     private int customerCounter;
     private boolean shiftFinished;
+    private boolean isPaused = false;
+    private JButton pauseButton;
 
     public GameFrame() {
         setTitle("Pizza Restaurant Simulation - Holiday Edition");
@@ -130,6 +132,16 @@ public class GameFrame extends JFrame {
         // Sağ üst SCORE | TIME LEFT dijital tabelası
         JPanel topHudBoard = createTopScoreBoard();
         topHudBoard.setBounds(895, 22, 415, 110);
+        
+        // Sağ üst Pause / Resume butonu
+        pauseButton = new JButton("PAUSE");
+        pauseButton.setFont(new Font("SansSerif", Font.BOLD, 13));
+        pauseButton.setBackground(new Color(230, 138, 30));
+        pauseButton.setForeground(Color.WHITE);
+        pauseButton.setFocusPainted(false);
+        pauseButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        pauseButton.setBounds(785, 22, 95, 42);
+        pauseButton.addActionListener(e -> togglePause());
 
         connectPanels();
 
@@ -143,6 +155,7 @@ public class GameFrame extends JFrame {
         hudDayLabel.setOpaque(true);
         hudDayLabel.setBackground(new Color(42, 27, 20));
         hudDayLabel.setForeground(Color.WHITE);
+        layeredPane.add(pauseButton, Integer.valueOf(220));
         layeredPane.add(hudDayLabel, Integer.valueOf(210));
         ////////////////////////////////////////
         layeredPane.add(catPanel, Integer.valueOf(170));
@@ -254,12 +267,14 @@ public class GameFrame extends JFrame {
 
         restaurantPanel.setBellRingListener(() -> {
             if (currentOrder != null && restaurantPanel.isOrderHidden()) {
+                if (!isPaused && currentOrder != null && restaurantPanel.isOrderHidden()) {
                 scoreManager.applyPeekPenalty();
                 updateHudScore(scoreManager.getScore());
                 restaurantPanel.peekOrderTemporarily();
+                } 
             }
         });
-
+        
         catPanel.setCatClickListener(() -> {
             Pizza current = pizzaPanel.getPizza();
             if (current == null) {
@@ -377,11 +392,46 @@ public class GameFrame extends JFrame {
             }
         });
     }
+    private void togglePause() {
+        if (currentOrder == null || shiftFinished) {
+            return;
+        }
+        isPaused = !isPaused;
 
+        if (isPaused) {
+            gameClockTimer.stop();
+            patienceTimer.stop();
+            restaurantPanel.pauseMemoryTimer();
+            pauseButton.setText("RESUME");
+            pauseButton.setBackground(new Color(42, 157, 78));
+            pizzaPanel.setEnabled(false);
+            ovenPanel.setEnabled(false);
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Game Paused!\nClick OK or press RESUME to continue.",
+                    "Paused",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        } else {
+            gameClockTimer.start();
+            patienceTimer.start();
+            restaurantPanel.resumeMemoryTimer();
+            pauseButton.setText("PAUSE");
+            pauseButton.setBackground(new Color(230, 138, 30));
+            pizzaPanel.setEnabled(true);
+            ovenPanel.setEnabled(true);
+        }
+    }
     public void startNewGame() { //oyunu yeniden başlatır 
         scoreManager.reset();
         customerCounter = 0;
         shiftFinished = false;
+        isPaused = false;
+        if (pauseButton != null) {
+            pauseButton.setText("PAUSE");
+            pauseButton.setBackground(new Color(230, 138, 30));
+        }
         remainingGameSeconds = GAME_DURATION_SECONDS;
         updateHudClockText();
 

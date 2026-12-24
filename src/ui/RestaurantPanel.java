@@ -70,7 +70,7 @@ public class RestaurantPanel extends JPanel {
     private Timer memoryHideTimer;
 
     public RestaurantPanel() {
-        setLayout(null);//dezavantajı, farklı ekran boyutlarında yeniden düzenleme gerektiriyor(DÜZELTİLECEK)
+        setLayout(null);
         setPreferredSize(new Dimension(780, 310));
         setOpaque(false);
 
@@ -586,5 +586,16 @@ public class RestaurantPanel extends JPanel {
 
     public void setBellRingListener(BellRingListener listener) {
         this.bellRingListener = listener;
+    }
+    public void pauseMemoryTimer() {
+        if (memoryHideTimer != null && memoryHideTimer.isRunning()) {
+            memoryHideTimer.stop();
+        }
+    }
+
+    public void resumeMemoryTimer() {
+        if (memoryHideTimer != null && activeOrder != null && !orderHidden) {
+            memoryHideTimer.start();
+        }
     }
 }
