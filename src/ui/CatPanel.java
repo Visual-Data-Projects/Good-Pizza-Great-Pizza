@@ -3,23 +3,26 @@ import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
 
+// Tezgâhın sol altındaki etkileşimli kedi paneli (hatalı pizzaları kediye vermek için)
 public class CatPanel extends JPanel{
+    // Kediye tıklandığında GameFrame'e haber veren arayüz
     public interface CatClickListener {
         void onCatClicked();
     }
 
     private CatClickListener catClickListener;
     private boolean happy = false;
-    private Timer happyTimer;
-    private int tailOffset = 0;
+    private Timer happyTimer; // Beslendikten sonra mutlu ifadeyi 1.8 sn tutar
+    private int tailOffset = 0; // Kuyruk sallama açısı farkı
     private boolean tailRight = true;
-    private Timer idleTimer;
+    private Timer idleTimer; // Kuyruğu sürekli sallayan zamanlayıcı
 
     public CatPanel() {
         setPreferredSize(new Dimension(180, 150));
-        setOpaque(false);
+        setOpaque(false); // Arka planı şeffaf (ahşap tezgâh görünsün diye)
         setCursor(new Cursor(Cursor.HAND_CURSOR));
 
+        // 450 ms'de bir kuyruğu sağa sola hareket ettirip yeniden çizer
         idleTimer = new Timer(450, e -> {
             tailOffset = tailRight ? 8 : -8;
             tailRight = !tailRight;
@@ -27,6 +30,7 @@ public class CatPanel extends JPanel{
         });
         idleTimer.start();
 
+        // Kediye tıklandığında bağlı listener'ı tetikler
         addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
@@ -37,6 +41,7 @@ public class CatPanel extends JPanel{
         });
     }
 
+    // Kedi beslendiğinde 1.8 saniyeliğine mutlu moda geçirir
     public void feed() {
         happy = true;
         if (happyTimer != null) {
@@ -64,15 +69,18 @@ public class CatPanel extends JPanel{
         int cx = getWidth() / 2;
         int cy = getHeight() - 55;
 
+        // Kuyruk (tailOffset değerine göre sallanır)
         g2.setColor(new Color(235, 165, 85));
         g2.setStroke(new BasicStroke(8, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.drawArc(cx + 22, cy - 10, 32, 36, -60, 160 + tailOffset);
 
+        // Gövde ve kafa
         g2.setColor(new Color(240, 175, 95));
         g2.fillOval(cx - 32, cy - 22, 64, 54);
 
         g2.fillOval(cx - 26, cy - 58, 52, 46);
 
+        // Dış kulaklar
         Polygon leftEar = new Polygon(
                 new int[]{cx - 24, cx - 18, cx - 6},
                 new int[]{cy - 44, cy - 72, cy - 52},
@@ -86,6 +94,7 @@ public class CatPanel extends JPanel{
         g2.fill(leftEar);
         g2.fill(rightEar);
 
+        // İç kulak pembe kısımları
         g2.setColor(new Color(255, 185, 195));
         Polygon innerLeft = new Polygon(
                 new int[]{cx - 20, cx - 17, cx - 10},
@@ -100,6 +109,7 @@ public class CatPanel extends JPanel{
         g2.fill(innerLeft);
         g2.fill(innerRight);
 
+        // Gözler (mutluyken gülümseyen yay, normalde yuvarlak nokta)
         g2.setColor(new Color(45, 35, 30));
         if (happy) {
             g2.setStroke(new BasicStroke(2.2f));
@@ -110,9 +120,11 @@ public class CatPanel extends JPanel{
             g2.fillOval(cx + 7, cy - 42, 7, 7);
         }
 
+        // Burun
         g2.setColor(new Color(230, 120, 130));
         g2.fillOval(cx - 4, cy - 33, 8, 6);
 
+        // Üstteki konuşma/bilgi balonu
         if (happy) {
             g2.setColor(new Color(255, 255, 255, 230));
             g2.fillRoundRect(cx - 55, cy - 105, 110, 26, 12, 12);

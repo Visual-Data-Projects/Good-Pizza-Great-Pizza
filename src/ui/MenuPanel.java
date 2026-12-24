@@ -5,6 +5,7 @@ import java.awt.event.*;
 import java.util.Random;
 import javax.swing.*;
 
+// Oyunun açılış ekranını (başlık, butonlar, kar yağışı, yılbaşı ışıkları ve ağaç) çizen panel
 public class MenuPanel extends JPanel {
 
     public interface StartGameListener { // oyuna başla butonuna basıldığında GameFrame e haber vermek için arayüz
@@ -14,12 +15,13 @@ public class MenuPanel extends JPanel {
     private StartGameListener startGameListener;
     private final Point[] snowflakes; // ekranda yağacak 65 kar tanesinin x ve y koordinatlarını tutan dizi
     private final int[] snowSpeeds; // her kar tanesinin düşme hızı (derinlik hissi için farklı hızlarda)
-    private final int[] snowSizes;
+    private final int[] snowSizes; // her kar tanesinin boyutu
     private final Random random;
     private boolean lightsPhase = false; // yılbaşı ışıklarının sırayla yanıp sönmesini sağlayan durum değişkeni
     private Timer lightsTimer; // ışıkları 550 ms'de bir değiştiren zamanlayıcı
     private Timer snowTimer; // kar yağışı animasyonunu 35 ms'de bir güncelleyen zamanlayıcı
 
+    // Menü bileşenlerini, buton olaylarını ve animasyon zamanlayıcılarını kurar
     public MenuPanel() {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS)); // başlık ve butonları yukarıdan aşağıya tek sütunda dizmek için BoxLayout kullandım
         setPreferredSize(new Dimension(1240, 700));
@@ -30,9 +32,9 @@ public class MenuPanel extends JPanel {
         snowSizes = new int[65];
 
         for (int i = 0; i < snowflakes.length; i++) { // başlangıçta kar tanelerini ekranın rastgele yerlerine dağıtıyoruz
-                    snowflakes[i] = new Point(random.nextInt(1240), random.nextInt(700));
-                    snowSpeeds[i] = 1 + random.nextInt(3); // 1 ile 3 piksel arası hız atadık
-                    snowSizes[i] = 4 + random.nextInt(4);
+            snowflakes[i] = new Point(random.nextInt(1240), random.nextInt(700));
+            snowSpeeds[i] = 1 + random.nextInt(3); // 1 ile 3 piksel arası hız atadık
+            snowSizes[i] = 4 + random.nextInt(4);
         }
 
         JLabel titleLabel = createTitleLabel("PIZZA RESTAURANT SIMULATION");
@@ -184,6 +186,7 @@ public class MenuPanel extends JPanel {
         return btn;
     }
 
+    // Arka plan gradyanını, karlı zemini, kar tanelerini, ışıkları, ağacı ve hediye kutularını çizer
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);

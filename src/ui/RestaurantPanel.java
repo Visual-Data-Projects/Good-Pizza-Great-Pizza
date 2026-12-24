@@ -107,7 +107,7 @@ public class RestaurantPanel extends JPanel {
         customerLabel.setBounds(24, 14, 240, 24);
         patienceBar.setBounds(24, 206, 160, 24);
 
-        orderTextArea.setBounds(218, 82, 255, 205);
+        orderTextArea.setBounds(218, 82, 255, 165);
 
         add(customerLabel);
         add(patienceBar);
@@ -117,8 +117,10 @@ public class RestaurantPanel extends JPanel {
         noteArea.setFocusable(false);
         noteArea.setOpaque(false);
         noteArea.setForeground(Color.RED);
-        noteArea.setFont(new Font("SansSerif", Font.BOLD, 13));
-        noteArea.setBounds(224, 270, 250, 50);
+        noteArea.setLineWrap(true);
+        noteArea.setWrapStyleWord(true);
+        noteArea.setFont(new Font("SansSerif", Font.BOLD, 12));
+        noteArea.setBounds(224, 240, 245, 50);
         add(noteArea);
 
     }
