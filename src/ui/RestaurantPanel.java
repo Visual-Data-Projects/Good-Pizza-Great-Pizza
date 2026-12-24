@@ -51,8 +51,8 @@ public class RestaurantPanel extends JPanel {
     private JProgressBar patienceBar;
     private JTextArea orderTextArea;
     private JTextArea noteArea;
+    
     private boolean noteShown;
-
     private boolean hasActiveCustomer = false;
     private boolean isVipCustomer = false;
     private int patiencePct = 0;
@@ -112,7 +112,7 @@ public class RestaurantPanel extends JPanel {
         add(customerLabel);
         add(patienceBar);
         add(orderTextArea);
-        noteArea = new JTextArea();
+        noteArea = new JTextArea();//sipariş değiştiğinde not
         noteArea.setEditable(false);
         noteArea.setFocusable(false);
         noteArea.setOpaque(false);
@@ -129,7 +129,7 @@ public class RestaurantPanel extends JPanel {
             bellResetTimer.stop();
             repaint();
         });
-        bellResetTimer.setRepeats(false);
+        bellResetTimer.setRepeats(false);//zil sürekli çalmasın diye
     }
 
     private void initBellClickInteraction() {
@@ -156,7 +156,7 @@ public class RestaurantPanel extends JPanel {
         });
     }
 
-    private void playSound(String file) {
+    private void playSound(String file) {//ses dosyası bulunamazsa hata vermesin diye try catch
         try {
             URL soundUrl = getClass().getResource("/sounds/" + file);
 
@@ -195,7 +195,7 @@ public class RestaurantPanel extends JPanel {
         memoryHideTimer = new Timer(10000, e -> {
             if (activeOrder != null) {
                 orderHidden = true;
-                orderTextArea.setVisible(false);
+                orderTextArea.setVisible(false);//10 sn sonra kapatıyor
                 noteArea.setVisible(false);
                 repaint();
 
@@ -208,7 +208,7 @@ public class RestaurantPanel extends JPanel {
         return orderHidden;
     }
 
-    public void peekOrderTemporarily() {
+    public void peekOrderTemporarily() {//ipucu kartı
         if (activeOrder == null || !orderHidden) {
             return;
         }
@@ -233,7 +233,7 @@ public class RestaurantPanel extends JPanel {
         drawSpeechBubble(g2, 204, 48, 275, 248);
         drawCounterBell(g2, bellCenterX, bellCenterY);
         drawWallPainting(g2, 500, 48, 100, 100);
-        g2.dispose();
+        g2.dispose();//serbest bırakma
     }
 
     private void drawRestaurantBackdrop(Graphics2D g2, int w, int h, int counterY) {//duvar ve tezgah
@@ -463,7 +463,7 @@ public class RestaurantPanel extends JPanel {
     }
 
     private void drawCounterBell(Graphics2D g2, int cx, int cy) {
-        int shakeOffset = bellRinging ? 2 : 0;
+        int shakeOffset = bellRinging ? 2 : 0;//zil çalınca hafif hareket ediyor
         int x = cx + shakeOffset;
 
         // Çınlıyorsa dış parlama halkası
@@ -500,7 +500,7 @@ public class RestaurantPanel extends JPanel {
         g2.drawString("BELL", x - 11, cy + 23);
     }
 
-    public void updateOrderView(Order order) {
+    public void updateOrderView(Order order) {//yeni müşteri geldiğinde ekranı günceller
         if (order == null) {
             activeOrder = null;
             hasActiveCustomer = false;
@@ -566,7 +566,7 @@ public class RestaurantPanel extends JPanel {
             patienceBar.setForeground(ACCENT_RED);
         }
 
-        if (order.hasChangedMind() && !noteShown) {
+        if (order.hasChangedMind() && !noteShown) {//müşteri siparişi değiştirirse
             noteShown = true;
             orderHidden = false;
             orderTextArea.setVisible(true);
@@ -581,7 +581,7 @@ public class RestaurantPanel extends JPanel {
     }
 
     public void updateScore(int score) {
-//        scoreLabel.setText("Score:" + score);
+
     }
 
     public void setBellRingListener(BellRingListener listener) {

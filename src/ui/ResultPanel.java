@@ -295,7 +295,7 @@ public class ResultPanel extends JPanel {
         for (int i = 0; i < 10; i++) {
             double angle = -Math.PI / 2 + i * (Math.PI / 5);
             double radius = (i % 2 == 0) ? r : r * 0.45;
-            xPts[i] = cx + (int) Math.round(Math.cos(angle) * radius);
+            xPts[i] = cx + (int) Math.round(Math.cos(angle) * radius);//yıldızın köşe koordinatlarını dairesel düzlemde hesaplayabilmek için
             yPts[i] = cy + (int) Math.round(Math.sin(angle) * radius);
         }
         g2.fillPolygon(xPts, yPts, 10);
@@ -344,11 +344,11 @@ public class ResultPanel extends JPanel {
     public void hideFiveDayReport() {
         reportScrollPane.setVisible(false);
         setPreferredSize(new Dimension(560, 435));
-        revalidate();
+        revalidate();//bileşenlerin yerlerinin yeniden hesaplanmasını sağlar
         repaint();
     }
     
-    public void setRoundMode(String titleText, String buttonText){
+    public void setRoundMode(String titleText, String buttonText){//?Aynı sonuç panelini farklı oyun turlarında farklı başlık ve buton metinleriyle kullanabilmek için.
         titleLabel.setText(titleText);
         restartButton.setText(buttonText);  ///////////////////////////////////////////
     }
